@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="NeuralPulse">
+<meta name="theme-color" content="#0a0e17">
+<meta name="description" content="AI innovations for data scientists — curated from top research and industry sources">
+<title>NeuralPulse — AI News for Data Scientists</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,300&family=JetBrains+Mono:wght@300;400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-primary: #0a0e17; --bg-secondary: #0d1219; --bg-tertiary: #0f1520;
+    --bg-elevated: #111927; --border-dim: #1a2332; --border-active: #1e2d3d;
+    --text-primary: #edf2f7; --text-secondary: #c5cdd8; --text-muted: #8a9aaa;
+    --text-dim: #5a6a7a; --text-faint: #3a4a5a; --text-ghost: #2a3a4a;
+    --accent-teal: #7fdbca; --accent-amber: #ffcb6b; --accent-purple: #c792ea;
+    --accent-coral: #f78c6c;
+    --reader-topbar-bg: rgba(10,14,23,0.92);
+    --font-body: 'DM Sans', 'Helvetica Neue', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-reader: 'Newsreader', 'Georgia', serif;
+  }
+  html[data-theme="light"] {
+    --bg-primary: #f7f6f3; --bg-secondary: #ffffff; --bg-tertiary: #efecea;
+    --bg-elevated: #ffffff; --border-dim: #ddd6cc; --border-active: #c9bfb2;
+    --text-primary: #1a1612; --text-secondary: #3a332b; --text-muted: #6e6459;
+    --text-dim: #918677; --text-faint: #b5ab9e; --text-ghost: #d4ccc2;
+    --accent-teal: #2a8f78; --accent-amber: #b86e1a; --accent-purple: #7a5fb0;
+    --accent-coral: #c0593a;
+    --reader-topbar-bg: rgba(247,246,243,0.92);
+  }
+  html[data-theme="light"] .ambient-glow { background: radial-gradient(ellipse 60% 40% at 20% 10%, rgba(42,143,120,0.04) 0%, transparent 70%), radial-gradient(ellipse 50% 50% at 80% 80%, rgba(122,95,176,0.03) 0%, transparent 70%); }
+  html[data-theme="light"] .scanlines { opacity: 0; }
+  html[data-theme="light"] .article-card:hover { background: var(--bg-secondary); box-shadow: 0 2px 12px rgba(0,0,0,0.05); }
+  html[data-theme="light"] .article-card.selected { background: var(--bg-secondary); box-shadow: 0 2px 16px rgba(0,0,0,0.07); }
+  html[data-theme="light"] .detail-panel { box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+  html[data-theme="light"] .toast { box-shadow: 0 8px 32px rgba(0,0,0,0.12); }
+  html[data-theme="light"] .chat-sidebar { background: var(--bg-primary); }
+  .btn-theme { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; border: 1px solid var(--border-dim); color: var(--text-dim); transition: all 0.2s; cursor: pointer; background: none; }
+  .btn-theme:hover { border-color: var(--border-active); color: var(--text-muted); }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg-primary); color: var(--text-secondary); font-family: var(--font-body); min-height: 100vh; overflow-x: hidden; line-height: 1.5; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: var(--font-body); cursor: pointer; border: none; background: none; }
+  input, textarea, select { font-family: var(--font-body); }
+  ::placeholder { color: var(--text-faint); }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-dim); border-radius: 3px; }
+
+  .ambient-glow { position: fixed; inset: 0; pointer-events: none; z-index: 0; background: radial-gradient(ellipse 60% 40% at 20% 10%, rgba(127,219,202,0.06) 0%, transparent 70%), radial-gradient(ellipse 50% 50% at 80% 80%, rgba(199,146,234,0.04) 0%, transparent 70%); }
+  .scanlines { position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.03; background-image: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.03) 2px, rgba(255,255,255,0.03) 4px); }
+  .container { position: relative; z-index: 2; max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+  .header { padding: 40px 0 24px; display: flex; align-items: flex-end; justify-content: space-between; border-bottom: 1px solid var(--border-dim); animation: fadeDown 0.6s cubic-bezier(0.22,1,0.36,1); }
+  .live-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--text-faint); transition: all 0.4s; }
+  .live-dot.active { background: var(--accent-teal); box-shadow: 0 0 12px rgba(127,219,202,0.5); animation: pulse 2s infinite; }
+  .live-label { font-size: 11px; letter-spacing: 4px; text-transform: uppercase; color: var(--text-faint); font-weight: 500; font-family: var(--font-mono); transition: color 0.4s; }
+  .live-label.active { color: var(--accent-teal); }
+  .logo { font-size: 32px; font-weight: 700; color: var(--text-primary); line-height: 1.1; letter-spacing: -0.5px; }
+  .logo span { color: var(--accent-teal); }
+  .subtitle { font-size: 13px; color: var(--text-dim); margin-top: 6px; font-family: var(--font-mono); }
+  .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+
+  .btn { border-radius: 8px; padding: 8px 16px; font-size: 13px; font-weight: 500; transition: all 0.2s; display: flex; align-items: center; gap: 6px; }
+  .btn:hover { opacity: 0.85; }
+  .btn-fetch { background: rgba(127,219,202,0.08); border: 1px solid rgba(127,219,202,0.2); color: var(--accent-teal); font-weight: 600; }
+  .btn-fetch:disabled { opacity: 0.5; cursor: wait; }
+  .btn-archive-toggle { background: transparent; border: 1px solid var(--border-active); color: var(--text-dim); }
+  .btn-archive-toggle.active { background: rgba(127,219,202,0.06); border-color: rgba(127,219,202,0.25); color: var(--accent-teal); }
+  .btn-export { background: transparent; border: 1px solid var(--border-active); color: var(--text-dim); padding: 8px 14px; }
+  .badge { background: rgba(127,219,202,0.13); color: var(--accent-teal); border-radius: 10px; padding: 1px 7px; font-size: 11px; font-weight: 700; margin-left: 2px; }
+
+  .loading-bar { padding: 20px 0 8px; animation: fadeDown 0.3s ease; }
+  .loading-bar-track { height: 3px; background: var(--bg-elevated); border-radius: 2px; overflow: hidden; }
+  .loading-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--accent-teal), var(--accent-purple)); transition: width 0.5s ease; }
+
+  .toolbar { padding: 20px 0 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; animation: fadeDown 0.6s cubic-bezier(0.22,1,0.36,1) 0.1s both; }
+  .search-wrap { flex: 1 1 280px; position: relative; }
+  .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-faint); font-size: 15px; pointer-events: none; }
+  .search-input { width: 100%; background: var(--bg-tertiary); border: 1px solid var(--border-dim); border-radius: 10px; padding: 10px 36px 10px 38px; color: var(--text-secondary); font-size: 14px; outline: none; transition: border 0.2s; }
+  .search-input:focus { border-color: rgba(127,219,202,0.25); }
+  .search-clear { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); color: var(--text-dim); font-size: 16px; padding: 4px; cursor: pointer; background: none; border: none; }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill { border-radius: 20px; padding: 6px 14px; font-size: 12.5px; font-weight: 500; transition: all 0.2s; display: flex; align-items: center; gap: 5px; background: transparent; border: 1px solid var(--border-dim); color: var(--text-faint); cursor: pointer; }
+  .pill-count { opacity: 0.5; font-size: 11px; }
+
+  .content { display: flex; gap: 24px; padding-bottom: 60px; min-height: 60vh; }
+  .article-list { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .article-list.grid-view { display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 16px !important; flex-direction: unset !important; }
+  @media (max-width: 700px) { .article-list.grid-view { grid-template-columns: 1fr !important; } }
+
+  /* Grid tile cards */
+  .tile-card { border-radius: 14px; overflow: hidden; cursor: pointer; transition: all 0.25s ease; border: 1px solid var(--border-dim); background: var(--bg-secondary); display: flex; flex-direction: column; }
+  .tile-card:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(0,0,0,0.2); border-color: var(--border-active); }
+  html[data-theme="light"] .tile-card:hover { box-shadow: 0 8px 30px rgba(0,0,0,0.08); }
+  .tile-card.selected { border-color: var(--accent-teal); box-shadow: 0 4px 20px rgba(127,219,202,0.15); }
+  .tile-img-wrap { width: 100%; height: 160px; overflow: hidden; background: var(--bg-tertiary); position: relative; }
+  .tile-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+  .tile-card:hover .tile-img { transform: scale(1.05); }
+  .tile-img-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 40px; opacity: 0.15; background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-elevated)); }
+  .tile-gradient-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 32px; position: relative; }
+  .tile-gradient-placeholder span { opacity: 0.4; filter: grayscale(0.3) drop-shadow(0 2px 8px rgba(0,0,0,0.2)); font-size: 36px; }
+  .tile-category-badge { position: absolute; top: 10px; left: 10px; font-size: 10px; font-weight: 600; padding: 3px 10px; border-radius: 20px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); background: rgba(0,0,0,0.45); color: #fff; letter-spacing: 0.3px; }
+  .tile-star { position: absolute; top: 8px; right: 10px; font-size: 16px; background: none; border: none; cursor: pointer; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.4)); transition: transform 0.15s; }
+  .tile-star:hover { transform: scale(1.2); }
+  .tile-body { padding: 14px 16px 16px; flex: 1; display: flex; flex-direction: column; }
+  .tile-title { font-size: 14.5px; font-weight: 600; color: var(--text-primary); line-height: 1.35; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-family: var(--font-reader); }
+  .tile-desc { font-size: 12.5px; color: var(--text-dim); line-height: 1.5; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: 1; }
+  .tile-footer { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-faint); }
+  .tile-source { font-weight: 600; color: var(--text-muted); max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* View toggle */
+  .view-toggle { display: flex; border: 1px solid var(--border-dim); border-radius: 8px; overflow: hidden; flex-shrink: 0; }
+  .view-toggle-btn { padding: 7px 10px; font-size: 14px; background: none; border: none; color: var(--text-faint); cursor: pointer; transition: all 0.15s; line-height: 1; }
+  .view-toggle-btn.active { background: var(--bg-tertiary); color: var(--text-muted); }
+  .view-toggle-btn:hover { color: var(--text-dim); }
+
+  /* Trends sidebar */
+  .trends-sidebar { width: 230px; flex-shrink: 0; position: sticky; top: 20px; align-self: flex-start; max-height: calc(100vh - 180px); overflow-y: auto; }
+  .trends-header { font-size: 10.5px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--text-faint); font-family: var(--font-mono); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .trends-header-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-purple); opacity: 0.6; }
+  .trend-item { padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 500; color: var(--text-dim); cursor: pointer; transition: all 0.15s; display: flex; justify-content: space-between; align-items: center; gap: 6px; border: 1px solid transparent; margin-bottom: 2px; }
+  .trend-item:hover { background: var(--bg-secondary); color: var(--text-muted); }
+  .trend-item.active { background: rgba(199,146,234,0.08); border-color: rgba(199,146,234,0.2); color: var(--accent-purple); }
+  .trend-label { overflow: hidden; text-overflow: ellipsis; white-space: normal; line-height: 1.3; }
+  .trend-count { font-size: 10px; font-family: var(--font-mono); color: var(--text-faint); background: var(--bg-tertiary); padding: 1px 6px; border-radius: 6px; flex-shrink: 0; }
+  .trend-item.active .trend-count { background: rgba(199,146,234,0.12); color: var(--accent-purple); }
+  .trend-clear { font-size: 11px; color: var(--text-faint); cursor: pointer; padding: 6px 12px; margin-top: 8px; border-radius: 8px; border: 1px solid var(--border-dim); text-align: center; transition: all 0.2s; display: none; }
+  .trend-clear:hover { color: var(--text-dim); border-color: var(--border-active); }
+  .trend-netbtn { font-size: 10px; color: var(--accent-purple); cursor: pointer; padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(199,146,234,0.2); background: rgba(199,146,234,0.06); transition: all 0.2s; margin-left: auto; }
+  .trend-netbtn:hover { background: rgba(199,146,234,0.14); }
+
+  /* Concept Network Overlay */
+  .network-overlay { position: fixed; inset: 0; z-index: 200; background: rgba(10,14,23,0.95); display: flex; flex-direction: column; animation: fadeDown 0.3s ease; }
+  html[data-theme="light"] .network-overlay { background: rgba(247,246,243,0.95); }
+  .network-topbar { padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-dim); flex-shrink: 0; }
+  .network-title { font-size: 15px; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 10px; }
+  .network-title-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-purple); box-shadow: 0 0 8px rgba(199,146,234,0.4); }
+  .network-close { padding: 6px 16px; border-radius: 8px; font-size: 12px; color: var(--text-dim); border: 1px solid var(--border-dim); cursor: pointer; transition: all 0.2s; background: none; }
+  .network-close:hover { color: var(--text-muted); border-color: var(--border-active); }
+  .network-legend { padding: 10px 24px; display: flex; gap: 16px; flex-wrap: wrap; align-items: center; font-size: 11px; color: var(--text-faint); font-family: var(--font-mono); border-bottom: 1px solid var(--border-dim); flex-shrink: 0; }
+  .network-legend-item { display: flex; align-items: center; gap: 5px; }
+  .network-legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .network-canvas-wrap { flex: 1; position: relative; overflow: hidden; }
+  .network-canvas-wrap canvas { position: absolute; inset: 0; }
+  .network-tooltip { position: fixed; padding: 8px 14px; border-radius: 8px; background: var(--bg-elevated); border: 1px solid var(--border-dim); color: var(--text-secondary); font-size: 12px; pointer-events: none; z-index: 210; box-shadow: 0 4px 20px rgba(0,0,0,0.3); white-space: nowrap; display: none; }
+  html[data-theme="light"] .network-tooltip { box-shadow: 0 4px 20px rgba(0,0,0,0.12); }
+
+  /* Video cards */
+  .video-card { padding: 14px 16px; border-radius: 10px; cursor: pointer; border-left: 2px solid transparent; transition: all 0.2s ease; display: flex; gap: 14px; align-items: flex-start; }
+  .video-card:hover { background: var(--bg-secondary); }
+  .video-thumb { width: 160px; height: 90px; border-radius: 8px; background: var(--bg-tertiary); flex-shrink: 0; object-fit: cover; }
+  .video-thumb-placeholder { width: 160px; height: 90px; border-radius: 8px; background: var(--bg-tertiary); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--text-faint); }
+  .video-info { flex: 1; min-width: 0; }
+  .video-title { font-size: 14px; font-weight: 600; color: var(--text-primary); line-height: 1.35; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .video-meta { font-size: 11.5px; color: var(--text-dim); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .video-channel { font-weight: 600; color: var(--accent-teal); }
+  .video-tag { font-size: 10px; padding: 2px 7px; border-radius: 4px; background: rgba(199,146,234,0.08); color: var(--accent-purple); border: 1px solid rgba(199,146,234,0.15); }
+  .video-section-header { font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--text-faint); font-family: var(--font-mono); padding: 18px 16px 8px; display: flex; align-items: center; gap: 8px; }
+  .video-section-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  .empty-state { text-align: center; padding: 80px 20px; }
+  .empty-icon { font-size: 56px; margin-bottom: 20px; opacity: 0.4; }
+  .empty-title { font-size: 18px; font-weight: 600; color: var(--text-dim); margin-bottom: 10px; }
+  .empty-desc { font-size: 13px; color: var(--text-faint); max-width: 380px; margin: 0 auto 28px; }
+  .btn-cta { background: rgba(127,219,202,0.08); border: 1px solid rgba(127,219,202,0.2); border-radius: 10px; padding: 12px 32px; color: var(--accent-teal); font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+
+  .article-card { padding: 16px 18px; border-radius: 10px; cursor: pointer; border-left: 2px solid transparent; transition: all 0.2s ease; }
+  .article-card:hover { background: var(--bg-secondary); }
+  .article-card.selected { background: var(--bg-elevated); }
+  .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .card-meta { display: flex; align-items: center; gap: 8px; }
+  .card-category { font-size: 10.5px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; font-family: var(--font-mono); }
+  .card-dot { color: var(--text-ghost); font-size: 10px; }
+  .card-date { font-size: 11px; color: var(--text-faint); font-family: var(--font-mono); }
+  .card-star { font-size: 16px; color: var(--text-ghost); padding: 2px 4px; transition: all 0.2s; cursor: pointer; background: none; border: none; }
+  .card-star.active { color: var(--accent-amber); transform: scale(1.1); }
+  .card-title { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--text-primary); line-height: 1.4; letter-spacing: -0.2px; }
+  .card-source { font-size: 12px; color: var(--text-faint); }
+  .card-note { margin-top: 8px; padding: 6px 10px; border-radius: 6px; background: rgba(255,203,107,0.04); border: 1px solid rgba(255,203,107,0.09); font-size: 12px; color: rgba(255,203,107,0.6); font-style: italic; }
+
+  .detail-panel { width: 380px; flex-shrink: 0; position: sticky; top: 20px; align-self: flex-start; background: var(--bg-secondary); border: 1px solid var(--border-dim); border-radius: 14px; overflow: hidden; animation: slideIn 0.25s ease; }
+  .detail-accent { height: 3px; }
+  .detail-body { padding: 20px 22px; }
+  .detail-category { font-size: 10.5px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; font-family: var(--font-mono); }
+  .detail-title { margin: 0 0 12px; font-size: 19px; font-weight: 700; color: var(--text-primary); line-height: 1.35; }
+  .detail-source-box { font-size: 12.5px; color: var(--text-dim); margin-bottom: 16px; padding: 8px 0; border-top: 1px solid var(--border-dim); border-bottom: 1px solid var(--border-dim); }
+  .detail-source-name { font-weight: 500; color: var(--text-muted); }
+  .detail-authors { margin-top: 3px; color: var(--text-faint); }
+  .detail-desc { font-size: 13.5px; line-height: 1.65; color: var(--text-muted); margin: 0 0 20px; }
+  .btn-read { display: block; width: 100%; padding: 11px 0; border-radius: 8px; font-size: 13.5px; font-weight: 700; text-align: center; background: linear-gradient(135deg, rgba(127,219,202,0.13), rgba(199,146,234,0.09)); color: var(--accent-teal); margin-bottom: 8px; transition: all 0.2s; cursor: pointer; border: none; }
+  .btn-read-external { display: block; width: 100%; padding: 9px 0; border-radius: 8px; font-size: 12.5px; font-weight: 500; text-align: center; color: var(--text-dim); margin-bottom: 10px; border: 1px solid var(--border-dim); }
+  .detail-actions { display: flex; gap: 8px; margin-bottom: 16px; }
+  .btn-detail-archive { flex: 1; padding: 10px 0; border-radius: 8px; font-size: 13px; font-weight: 600; background: rgba(127,219,202,0.08); color: var(--accent-teal); }
+  .btn-detail-archive.active { background: rgba(255,203,107,0.09); color: var(--accent-amber); }
+  .btn-copy { padding: 10px 16px; border-radius: 8px; border: 1px solid var(--border-active); color: var(--text-dim); font-size: 13px; }
+  .note-box { padding: 14px; background: var(--bg-primary); border-radius: 10px; border: 1px solid var(--border-dim); }
+  .note-label { font-size: 11px; font-weight: 600; color: var(--accent-amber); margin-bottom: 8px; letter-spacing: 1px; text-transform: uppercase; font-family: var(--font-mono); }
+  .note-text { font-size: 13px; color: var(--text-muted); cursor: pointer; min-height: 20px; line-height: 1.5; }
+  .note-text.empty { color: var(--text-faint); font-style: italic; }
+  .note-textarea { width: 100%; background: var(--bg-elevated); border: 1px solid var(--border-active); border-radius: 8px; padding: 10px; color: var(--text-secondary); font-size: 13px; resize: vertical; outline: none; }
+  .note-actions { display: flex; gap: 6px; margin-top: 8px; }
+  .btn-note-save { padding: 6px 14px; border-radius: 6px; background: rgba(127,219,202,0.13); color: var(--accent-teal); font-size: 12px; font-weight: 600; }
+  .btn-note-cancel { padding: 6px 14px; border-radius: 6px; border: 1px solid var(--border-active); color: var(--text-dim); font-size: 12px; }
+  .btn-close { width: 100%; margin-top: 14px; padding: 8px 0; border-radius: 8px; border: 1px solid var(--border-dim); color: var(--text-faint); font-size: 12px; }
+  .error-banner { padding: 12px 16px; background: rgba(247,140,108,0.08); border: 1px solid rgba(247,140,108,0.2); border-radius: 8px; margin-top: 12px; font-size: 13px; color: var(--accent-coral); line-height: 1.5; }
+  .footer { padding: 20px 0 32px; border-top: 1px solid var(--bg-elevated); display: flex; justify-content: space-between; font-size: 11px; color: var(--text-ghost); font-family: var(--font-mono); }
+  .toast { position: fixed; top: 24px; left: 50%; transform: translateX(-50%); z-index: 999; background: var(--border-dim); border: 1px solid rgba(127,219,202,0.25); border-radius: 8px; padding: 10px 24px; color: var(--accent-teal); font-size: 14px; font-weight: 500; box-shadow: 0 8px 32px rgba(0,0,0,0.5); animation: fadeDown 0.3s ease; pointer-events: none; }
+
+  /* Reader */
+  .reader-overlay { position: fixed; inset: 0; z-index: 100; background: var(--bg-primary); display: flex; animation: readerIn 0.3s cubic-bezier(0.22,1,0.36,1); }
+  @keyframes readerIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .reader-main { flex: 1; overflow-y: auto; min-width: 0; }
+  .reader-topbar { position: sticky; top: 0; z-index: 10; background: var(--reader-topbar-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-dim); padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  /* Home button in reader */
+  .reader-home { display: flex; align-items: center; gap: 6px; color: var(--text-dim); font-size: 13px; font-weight: 500; cursor: pointer; padding: 6px 14px; border-radius: 8px; background: none; border: 1px solid var(--border-dim); transition: all 0.2s; }
+  .reader-home:hover { border-color: var(--border-active); color: var(--text-muted); }
+  .reader-back { display: flex; align-items: center; gap: 8px; color: var(--accent-teal); font-size: 13px; font-weight: 600; cursor: pointer; padding: 6px 14px; border-radius: 8px; background: rgba(127,219,202,0.06); border: 1px solid rgba(127,219,202,0.15); }
+  .reader-topbar-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .reader-topbar-btn { padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 500; color: var(--text-dim); border: 1px solid var(--border-dim); transition: all 0.2s; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+  .reader-topbar-btn:hover { border-color: var(--border-active); color: var(--text-muted); }
+  .reader-topbar-btn.archived { color: var(--accent-amber); border-color: rgba(255,203,107,0.25); background: rgba(255,203,107,0.06); }
+  .reader-topbar-btn.chat-toggle { color: var(--accent-purple); border-color: rgba(199,146,234,0.25); background: rgba(199,146,234,0.06); }
+  .reader-topbar-btn.chat-toggle.active { background: rgba(199,146,234,0.14); }
+  .reader-container { max-width: 720px; margin: 0 auto; padding: 48px 24px 80px; }
+  .reader-category { font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; font-family: var(--font-mono); margin-bottom: 16px; }
+  .reader-title { font-size: 32px; font-weight: 700; color: var(--text-primary); line-height: 1.25; letter-spacing: -0.5px; margin-bottom: 16px; font-family: var(--font-reader); }
+  .reader-meta { font-size: 13px; color: var(--text-dim); margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--border-dim); font-family: var(--font-mono); display: flex; flex-wrap: wrap; gap: 8px; }
+  .reader-loading { text-align: center; padding: 60px 20px; }
+  .reader-loading-spinner { display: inline-block; width: 24px; height: 24px; border: 2px solid var(--border-dim); border-top-color: var(--accent-teal); border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 16px; }
+  .reader-content { font-family: var(--font-reader); font-size: 17px; line-height: 1.8; color: var(--text-secondary); word-wrap: break-word; }
+  .reader-content p { margin-bottom: 1.2em; }
+  .reader-content h1,.reader-content h2,.reader-content h3 { font-family: var(--font-body); color: var(--text-primary); margin: 1.8em 0 0.6em; line-height: 1.3; }
+  .reader-content a { color: var(--accent-teal); text-decoration: underline; }
+  .reader-content img { max-width: 100%; border-radius: 8px; margin: 1.5em 0; }
+  .reader-content blockquote { border-left: 3px solid var(--accent-teal); padding-left: 20px; margin: 1.5em 0; color: var(--text-muted); font-style: italic; }
+  .reader-content pre,.reader-content code { font-family: var(--font-mono); font-size: 14px; background: var(--bg-elevated); border-radius: 6px; }
+  .reader-content pre { padding: 16px; overflow-x: auto; margin: 1.5em 0; border: 1px solid var(--border-dim); }
+  .reader-content code { padding: 2px 6px; } .reader-content pre code { padding: 0; background: none; }
+  .reader-content ul,.reader-content ol { margin: 1em 0; padding-left: 1.5em; }
+  .reader-content li { margin-bottom: 0.5em; }
+
+  /* arXiv LaTeXML paper styles */
+  .reader-content .ltx_title { font-family: var(--font-body); font-weight: 700; color: var(--text-primary); margin: 1.5em 0 0.5em; }
+  .reader-content .ltx_title_section { font-size: 22px; margin-top: 2em; padding-top: 1em; border-top: 1px solid var(--border-dim); }
+  .reader-content .ltx_title_subsection { font-size: 18px; }
+  .reader-content .ltx_title_subsubsection { font-size: 16px; }
+  .reader-content .ltx_abstract { padding: 20px; background: var(--bg-elevated); border-radius: 10px; border: 1px solid var(--border-dim); margin: 1.5em 0; }
+  .reader-content .ltx_abstract .ltx_title { font-size: 14px; letter-spacing: 1px; text-transform: uppercase; color: var(--accent-teal); margin-bottom: 8px; }
+  .reader-content .ltx_para { margin-bottom: 1em; }
+  .reader-content .ltx_Math, .reader-content .ltx_equation { overflow-x: auto; padding: 8px 0; color: var(--text-secondary); }
+  .reader-content .ltx_figure { margin: 1.5em 0; text-align: center; }
+  .reader-content .ltx_figure img { max-width: 100%; border-radius: 8px; }
+  .reader-content .ltx_caption { font-size: 13px; color: var(--text-dim); margin-top: 8px; font-family: var(--font-body); }
+  .reader-content .ltx_ref { color: var(--accent-teal); }
+  .reader-content .ltx_bibblock { margin-bottom: 0.8em; font-size: 14px; line-height: 1.5; }
+  .reader-content .ltx_bibliography { padding-top: 1em; border-top: 1px solid var(--border-dim); margin-top: 2em; }
+  .reader-content .ltx_bibliography .ltx_title { font-size: 20px; }
+  .reader-content .ltx_tabular { width: 100%; border-collapse: collapse; margin: 1em 0; }
+  .reader-content .ltx_tabular td, .reader-content .ltx_tabular th { padding: 6px 10px; border: 1px solid var(--border-dim); font-size: 14px; }
+  .reader-content .ltx_note_content { font-size: 13px; color: var(--text-dim); }
+  .reader-content .ltx_theorem { padding: 16px; background: rgba(127,219,202,0.04); border-left: 3px solid var(--accent-teal); border-radius: 0 8px 8px 0; margin: 1.5em 0; }
+  .reader-content .ltx_proof { padding: 16px; background: rgba(199,146,234,0.04); border-left: 3px solid var(--accent-purple); border-radius: 0 8px 8px 0; margin: 1.5em 0; }
+
+  /* Chat sidebar */
+  .chat-sidebar { width: 400px; flex-shrink: 0; background: var(--bg-secondary); border-left: 1px solid var(--border-dim); display: flex; flex-direction: column; height: 100vh; animation: chatSlideIn 0.3s cubic-bezier(0.22,1,0.36,1); }
+  @keyframes chatSlideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+  .chat-header { padding: 14px 20px; border-bottom: 1px solid var(--border-dim); flex-shrink: 0; }
+  .chat-header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .chat-header-left { display: flex; align-items: center; gap: 10px; }
+  .chat-header-dot { width: 8px; height: 8px; border-radius: 50%; transition: all 0.3s; }
+  .chat-header-dot.connected { background: var(--accent-purple); box-shadow: 0 0 8px rgba(199,146,234,0.4); }
+  .chat-header-dot.disconnected { background: var(--accent-coral); box-shadow: 0 0 8px rgba(247,140,108,0.3); }
+  .chat-header-dot.checking { background: var(--accent-amber); animation: pulse 1s infinite; }
+  .chat-header-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+  .chat-clear { font-size: 11px; color: var(--text-faint); cursor: pointer; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border-dim); transition: all 0.2s; }
+  .chat-clear:hover { color: var(--text-dim); border-color: var(--border-active); }
+  .chat-model-row { display: flex; gap: 8px; align-items: center; }
+  .chat-model-select { flex: 1; background: var(--bg-tertiary); border: 1px solid var(--border-dim); border-radius: 6px; padding: 5px 8px; color: var(--text-secondary); font-size: 11.5px; font-family: var(--font-mono); outline: none; appearance: auto; -webkit-appearance: auto; }
+  .chat-status { font-size: 10px; font-family: var(--font-mono); letter-spacing: 0.5px; padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+  .chat-status.ok { color: var(--accent-purple); background: rgba(199,146,234,0.08); }
+  .chat-status.err { color: var(--accent-coral); background: rgba(247,140,108,0.08); }
+  .chat-status.wait { color: var(--accent-amber); background: rgba(255,203,107,0.08); }
+
+  .chat-messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .chat-welcome { text-align: center; padding: 40px 16px; }
+  .chat-welcome-icon { font-size: 36px; margin-bottom: 12px; opacity: 0.5; }
+  .chat-welcome-title { font-size: 15px; font-weight: 600; color: var(--text-dim); margin-bottom: 8px; }
+  .chat-welcome-text { font-size: 13px; color: var(--text-faint); line-height: 1.5; margin-bottom: 20px; }
+  .chat-suggestion { display: inline-block; padding: 6px 12px; border-radius: 16px; border: 1px solid var(--border-dim); color: var(--text-dim); font-size: 12px; cursor: pointer; transition: all 0.2s; margin: 3px; }
+  .chat-suggestion:hover { border-color: var(--accent-purple); color: var(--accent-purple); background: rgba(199,146,234,0.06); }
+
+  .chat-msg { max-width: 92%; animation: fadeDown 0.2s ease; }
+  .chat-msg.user { align-self: flex-end; }
+  .chat-msg.assistant { align-self: flex-start; }
+  .chat-msg-bubble { padding: 10px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.6; word-wrap: break-word; white-space: pre-wrap; }
+  .chat-msg.user .chat-msg-bubble { background: rgba(127,219,202,0.1); border: 1px solid rgba(127,219,202,0.15); color: var(--text-secondary); border-bottom-right-radius: 4px; }
+  .chat-msg.assistant .chat-msg-bubble { background: var(--bg-elevated); border: 1px solid var(--border-dim); color: var(--text-secondary); border-bottom-left-radius: 4px; }
+  .chat-msg-label { font-size: 10px; color: var(--text-faint); margin-bottom: 4px; font-family: var(--font-mono); letter-spacing: 1px; text-transform: uppercase; }
+  .chat-msg.user .chat-msg-label { text-align: right; }
+  .chat-typing { display: flex; gap: 4px; padding: 12px 14px; }
+  .chat-typing-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-purple); opacity: 0.4; animation: typingBounce 1.2s ease-in-out infinite; }
+  .chat-typing-dot:nth-child(2) { animation-delay: 0.15s; }
+  .chat-typing-dot:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes typingBounce { 0%,60%,100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-6px); opacity: 1; } }
+
+  .chat-input-area { padding: 16px 20px; border-top: 1px solid var(--border-dim); flex-shrink: 0; display: flex; gap: 8px; align-items: flex-end; }
+  .chat-input { flex: 1; background: var(--bg-tertiary); border: 1px solid var(--border-dim); border-radius: 10px; padding: 10px 14px; color: var(--text-secondary); font-size: 13.5px; outline: none; resize: none; max-height: 120px; min-height: 40px; line-height: 1.4; transition: border 0.2s; }
+  .chat-input:focus { border-color: rgba(199,146,234,0.35); }
+  .chat-send { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(199,146,234,0.12); border: 1px solid rgba(199,146,234,0.2); color: var(--accent-purple); font-size: 16px; transition: all 0.2s; flex-shrink: 0; }
+  .chat-send:hover { background: rgba(199,146,234,0.2); }
+  .chat-send:disabled { opacity: 0.3; cursor: default; }
+
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  @media (max-width: 900px) {
+    .content { flex-direction: column; }
+    .trends-sidebar { display: none; } /* hidden on mobile, replaced by dropdown */ /* hidden on mobile, replaced by dropdown */
+    .header { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .chat-sidebar { width: 100% !important; border-left: none; border-top: 1px solid var(--border-dim); height: 50vh; }
+    .reader-overlay { flex-direction: column; }
+    .reader-title { font-size: 26px; }
+
+    .detail-panel {
+      position: fixed !important;
+      top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important;
+      width: 100% !important; height: 100% !important;
+      z-index: 150;
+      border-radius: 0 !important;
+      border: none !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch;
+      animation: mobileSlideUp 0.3s ease !important;
+    }
+    .detail-panel .btn-close {
+      position: sticky; top: 0; z-index: 5;
+      background: var(--bg-secondary); border-bottom: 1px solid var(--border-dim);
+      border-radius: 0; margin: 0; padding: 14px 20px;
+      font-size: 15px; font-weight: 600; width: 100%; text-align: left;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .container { padding: 0 12px; }
+    .header { padding: 24px 0 16px; }
+    .logo { font-size: 26px; }
+    .subtitle { font-size: 11px; }
+    .header-actions { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+    .header-actions .btn { font-size: 12px; padding: 8px 12px; flex: 1; min-width: 0; justify-content: center; }
+    .btn-theme { width: 44px; height: 44px; flex: 0 0 44px; }
+    .toolbar { padding: 12px 0; gap: 8px; flex-wrap: wrap; }
+    .search-wrap { flex: 1 1 100%; }
+    .search-input { font-size: 16px; padding: 12px 36px 12px 38px; }
+    .pills { width: 100%; overflow-x: auto; flex-wrap: nowrap; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+    .pill { padding: 8px 12px; font-size: 12px; white-space: nowrap; flex-shrink: 0; }
+    .article-card { padding: 14px 12px; }
+    .card-title { font-size: 15px; }
+    .video-card { padding: 12px; flex-direction: column; }
+    .video-thumb, .video-thumb-placeholder { width: 100%; height: 160px; }
+    .detail-title { font-size: 20px; }
+    .detail-body { padding: 16px; }
+    .btn-read, .btn-read-external { font-size: 14px; padding: 12px 16px; }
+    .detail-actions { flex-wrap: wrap; }
+    .detail-actions button { flex: 1; min-width: 80px; }
+    .reader-topbar { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+    .reader-body { padding: 20px 16px; }
+    .reader-title { font-size: 22px; }
+    .reader-topbar .btn-reader { font-size: 11px; padding: 6px 10px; }
+    .footer { padding: 12px 16px; font-size: 10px; }
+    .network-overlay { display: none !important; }
+    .view-toggle { display: none; }
+    .toast { bottom: 80px; left: 12px; right: 12px; max-width: none; }
+    .video-section-header { padding: 14px 12px 6px; font-size: 10px; }
+  }
+
+  @keyframes mobileSlideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  @supports (padding-top: env(safe-area-inset-top)) {
+    .header { padding-top: calc(24px + env(safe-area-inset-top)); }
+    .footer { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+    .reader-topbar { padding-top: calc(12px + env(safe-area-inset-top)); }
+    @media (max-width: 900px) {
+      .detail-panel { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+    }
+  }
+
+  /* Mobile trending dropdown */
+  .trends-mobile { display: none; position: relative; }
+  .trends-mobile-btn { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border-dim); background: var(--bg-secondary); color: var(--text-dim); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+  .trends-mobile-btn:hover, .trends-mobile-btn.active { border-color: var(--accent-purple); color: var(--accent-purple); background: rgba(199,146,234,0.06); }
+  .trends-mobile-btn .tm-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-purple); opacity: 0.6; }
+  .trends-dropdown { display: none; position: absolute; top: 100%; left: 0; right: 0; min-width: 260px; max-height: 320px; overflow-y: auto; margin-top: 6px; background: var(--bg-elevated); border: 1px solid var(--border-dim); border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,0.25); z-index: 100; padding: 8px; -webkit-overflow-scrolling: touch; }
+  html[data-theme="light"] .trends-dropdown { box-shadow: 0 12px 40px rgba(0,0,0,0.1); }
+  .trends-dropdown.open { display: block; }
+  .trends-dropdown .trend-item { padding: 9px 12px; border-radius: 8px; font-size: 13px; }
+  .trends-dropdown .trend-clear { margin: 4px 0; }
+  .trend-refresh { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border-dim); background: none; color: var(--text-faint); font-size: 10.5px; cursor: pointer; transition: all 0.2s; margin-top: 6px; width: 100%; }
+  .trend-refresh:hover { color: var(--text-dim); border-color: var(--border-active); }
+  @media (max-width: 900px) {
+    .trends-mobile { display: block; flex-shrink: 0; }
+  }
+  @media (min-width: 901px) {
+    .trends-mobile { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="ambient-glow"></div>
+<div class="scanlines"></div>
+<div id="toast" class="toast" style="display:none;"></div>
+<div id="readerOverlay" class="reader-overlay" style="display:none;"></div>
+<div id="networkOverlay" class="network-overlay" style="display:none;"></div>
+<div id="networkTooltip" class="network-tooltip"></div>
+
+<div id="mainApp" class="container">
+  <header class="header">
+    <div>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;"><div id="liveDot" class="live-dot"></div><span id="liveLabel" class="live-label">Offline</span></div>
+      <div class="logo">Neural<span>Pulse</span></div>
+      <div class="subtitle">AI innovations for data scientists</div>
+    </div>
+    <div class="header-actions">
+      <button id="btnTheme" class="btn-theme" onclick="toggleTheme()" title="Toggle dark/light mode">🌙</button>
+      <button id="btnFetch" class="btn btn-fetch" onclick="fetchNews()"><span id="fetchIcon" style="font-size:14px">⟳</span><span id="fetchLabel">Fetch News</span></button>
+      <button id="btnVideoToggle" class="btn btn-archive-toggle" onclick="toggleVideoView()"><span style="font-size:15px">▶</span> Videos</button>
+      <button id="btnArchiveToggle" class="btn btn-archive-toggle" onclick="toggleArchiveView()"><span style="font-size:15px">⭐</span> Archive <span id="archiveBadge" class="badge" style="display:none">0</span></button>
+      <button id="btnExport" class="btn btn-export" onclick="exportArchive()" style="display:none">↓ Export</button>
+    </div>
+  </header>
+  <div id="loadingBar" class="loading-bar" style="display:none;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span id="loadingLabel" style="font-size:13px;color:var(--accent-teal);font-family:var(--font-mono)"></span><span id="loadingPct" style="font-size:11px;color:var(--text-faint);font-family:var(--font-mono)">0%</span></div><div class="loading-bar-track"><div id="loadingFill" class="loading-bar-fill" style="width:0%"></div></div></div>
+  <div id="errorBanner" class="error-banner" style="display:none;"></div>
+  <div id="toolbar" class="toolbar" style="display:none;"><div class="search-wrap"><span class="search-icon">⌕</span><input id="searchInput" class="search-input" type="text" autocomplete="off" placeholder="Search articles, sources, topics..." oninput="showVideoView?renderVideoList():renderArticles()"><button id="searchClear" class="search-clear" onclick="clearSearch()" style="display:none">×</button></div><div class="view-toggle" id="viewToggle"><button class="view-toggle-btn active" id="btnListView" onclick="setView('list')" title="List view">☰</button><button class="view-toggle-btn" id="btnGridView" onclick="setView('grid')" title="Grid view">▦</button></div><div id="trendsMobile" class="trends-mobile"><button class="trends-mobile-btn" onclick="toggleTrendsDropdown()"><span class="tm-dot"></span>Topics ▾</button><div id="trendsDropdown" class="trends-dropdown"></div></div><div id="pills" class="pills"></div></div>
+  <div class="content"><div id="trendsSidebar" class="trends-sidebar" style="display:none;"></div><div id="articleList" class="article-list"></div><div id="detailPanel" class="detail-panel" style="display:none;"></div></div>
+  <footer class="footer"><span id="footerCount">NeuralPulse · 0 articles loaded</span><span>Built for data scientists</span></footer>
+</div>
+
+<script>
+// ============================================================================
+// THEME
+// ============================================================================
+(function initTheme() {
+  const saved = localStorage.getItem("neuralpulse_theme");
+  if (saved === "light") document.documentElement.setAttribute("data-theme", "light");
+})();
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const isLight = html.getAttribute("data-theme") === "light";
+  if (isLight) {
+    html.removeAttribute("data-theme");
+    localStorage.setItem("neuralpulse_theme", "dark");
+  } else {
+    html.setAttribute("data-theme", "light");
+    localStorage.setItem("neuralpulse_theme", "light");
+  }
+  updateThemeButton();
+}
+
+function updateThemeButton() {
+  const btn = document.getElementById("btnTheme");
+  if (!btn) return;
+  const isLight = document.documentElement.getAttribute("data-theme") === "light";
+  btn.textContent = isLight ? "☀️" : "🌙";
+  btn.title = isLight ? "Switch to dark mode" : "Switch to light mode";
+}
+
+// ============================================================================
+// STATE
+// ============================================================================
+let articles=[],archived={},activeCategory="All",selectedArticleId=null,showArchiveView=false,editingNoteId=null;
+let chatMessages=[],chatVisible=false,chatStreaming=false,currentReaderArticle=null,currentArticleText="";
+let janModels=[],janSelectedModel="",janConnected=false;
+let viewMode = "list"; try { const vm = localStorage.getItem("neuralpulse_viewmode"); if (vm === "list" || vm === "grid") viewMode = vm; } catch {}
+
+// Load persisted archive from localStorage
+try { const saved = localStorage.getItem("neuralpulse_archive"); if (saved) archived = JSON.parse(saved); } catch(e) { console.warn("Could not load archive:", e); }
+function saveArchive() { try { localStorage.setItem("neuralpulse_archive", JSON.stringify(archived)); } catch(e) { console.warn("Could not save archive:", e); } }
+
+// Load cached articles from localStorage (instant load on startup)
+let articlesCachedAt = null;
+try {
+  const cached = localStorage.getItem("neuralpulse_articles");
+  if (cached) {
+    const parsed = JSON.parse(cached);
+    // parsed = { articles: [...], cachedAt: "ISO string" }
+    if (parsed.articles && parsed.articles.length > 0) {
+      articles = parsed.articles;
+      articlesCachedAt = parsed.cachedAt ? new Date(parsed.cachedAt) : null;
+    }
+  }
+} catch(e) { console.warn("Could not load cached articles:", e); }
+
+function saveArticlesCache() {
+  try {
+    // Strip fullContent from cache to save space — we re-fetch it on read anyway
+    const slim = articles.map(a => {
+      const copy = { ...a };
+      if (copy.fullContent && copy.fullContent.length > 500) copy.fullContent = copy.fullContent.substring(0, 500);
+      return copy;
+    });
+    localStorage.setItem("neuralpulse_articles", JSON.stringify({
+      articles: slim,
+      cachedAt: new Date().toISOString()
+    }));
+  } catch(e) {
+    console.warn("Could not cache articles:", e);
+    // If storage is full, try clearing old cache
+    try { localStorage.removeItem("neuralpulse_articles"); } catch {}
+  }
+}
+
+function formatCacheAge() {
+  if (!articlesCachedAt) return null;
+  const mins = Math.floor((new Date() - articlesCachedAt) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  return `${days}d ago`;
+}
+
+// Jan.ai local API config — default endpoint
+const JAN_API_URL = "http://localhost:1337/v1";
+
+const CATEGORIES={All:{icon:"◉",color:"#c8f7c5"},Research:{icon:"◬",color:"#7fdbca"},Industry:{icon:"⬡",color:"#ffcb6b"},Tools:{icon:"⏣",color:"#c792ea"},Tutorials:{icon:"▤",color:"#f78c6c"},Leadership:{icon:"◈",color:"#e0a458"}};
+const FEEDS=[
+  // Research — arXiv export API (Atom format, more proxy-friendly than rss.arxiv.org)
+  {url:"https://export.arxiv.org/api/query?search_query=cat:cs.AI&start=0&max_results=25&sortBy=lastUpdatedDate&sortOrder=descending",name:"arXiv – AI",category:"Research"},
+  {url:"https://export.arxiv.org/api/query?search_query=cat:cs.LG&start=0&max_results=25&sortBy=lastUpdatedDate&sortOrder=descending",name:"arXiv – ML",category:"Research"},
+  {url:"https://export.arxiv.org/api/query?search_query=cat:cs.CV&start=0&max_results=25&sortBy=lastUpdatedDate&sortOrder=descending",name:"arXiv – Computer Vision",category:"Research"},
+  {url:"https://export.arxiv.org/api/query?search_query=cat:cs.CL&start=0&max_results=25&sortBy=lastUpdatedDate&sortOrder=descending",name:"arXiv – NLP",category:"Research"},
+  // Industry — news sources
+  {url:"https://www.technologyreview.com/topic/artificial-intelligence/feed",name:"MIT Tech Review",category:"Industry"},
+  {url:"https://venturebeat.com/category/ai/feed/",name:"VentureBeat – AI",category:"Industry"},
+  {url:"https://techcrunch.com/category/artificial-intelligence/feed/",name:"TechCrunch – AI",category:"Industry"},
+  {url:"https://www.marktechpost.com/feed/",name:"MarkTechPost",category:"Industry"},
+  // Tools — tend to include full content in RSS
+  {url:"https://blog.tensorflow.org/feeds/posts/default?alt=rss",name:"TensorFlow Blog",category:"Tools"},
+  {url:"https://huggingface.co/blog/feed.xml",name:"Hugging Face Blog",category:"Tools"},
+  {url:"https://pytorch.org/blog/feed.xml",name:"PyTorch Blog",category:"Tools"},
+  {url:"https://lilianweng.github.io/index.xml",name:"Lil'Log (Lilian Weng)",category:"Tools"},
+  // Tutorials — full-content-friendly feeds
+  {url:"https://machinelearningmastery.com/feed/",name:"ML Mastery",category:"Tutorials"},
+  {url:"https://www.analyticsvidhya.com/feed/",name:"Analytics Vidhya",category:"Tutorials"},
+  {url:"https://kdnuggets.com/feed",name:"KDnuggets",category:"Tutorials"},
+  {url:"https://towardsdatascience.com/feed",name:"Towards Data Science",category:"Tutorials"},
+  {url:"https://colah.github.io/rss.xml",name:"Colah's Blog",category:"Tutorials"},
+  // Leadership — DS management, MLOps, AI strategy, enterprise integration
+  {url:"https://sloanreview.mit.edu/tag/artificial-intelligence/feed/",name:"MIT Sloan Review – AI",category:"Leadership"},
+  {url:"https://feeds.feedburner.com/nvidiablog",name:"NVIDIA Blog",category:"Leadership"},
+  {url:"https://research.google/blog/rss/",name:"Google Research Blog",category:"Leadership"},
+  {url:"https://openai.com/blog/rss.xml",name:"OpenAI Blog",category:"Leadership"},
+  {url:"https://dataconomy.com/feed/",name:"Dataconomy",category:"Leadership"},
+  {url:"https://www.deeplearning.ai/blog/feed/",name:"DeepLearning.AI",category:"Leadership"},
+  {url:"https://siliconangle.com/category/ai/feed/",name:"SiliconANGLE – AI",category:"Leadership"},
+  {url:"https://aibusiness.com/rss.xml",name:"AI Business",category:"Leadership"},
+];
+// PROXY CHAIN: your Cloudflare worker (primary) → local proxy → public fallbacks
+const CLOUDFLARE_PROXY_URL = "https://autumn-math-7584.bmooremsu.workers.dev";
+const PROXIES=[
+  u=>`${CLOUDFLARE_PROXY_URL}/?url=${encodeURIComponent(u)}`,
+  u=>`http://localhost:8766/?url=${encodeURIComponent(u)}`,
+  u=>`https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+  u=>`https://corsproxy.io/?${encodeURIComponent(u)}`,
+  u=>`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+  u=>`https://thingproxy.freeboard.io/fetch/${u}`,
+];
+
+// ============================================================================
+// HELPERS
+// ============================================================================
+function showToast(m){const e=document.getElementById("toast");e.textContent=m;e.style.display="block";e.style.animation="none";e.offsetHeight;e.style.animation="fadeDown 0.3s ease";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2200)}
+function formatDate(d){try{const dt=new Date(d);if(isNaN(dt))return d;const h=Math.floor((new Date()-dt)/36e5);if(h<1)return"Just now";if(h<24)return h+"h ago";if(h<48)return"Yesterday";return dt.toLocaleDateString("en-US",{month:"short",day:"numeric"})}catch{return d}}
+function stripHtml(h){if(!h)return"";const t=document.createElement("div");t.innerHTML=h;return t.textContent.replace(/\s+/g," ").trim()}
+function truncate(t,m){if(!t||t.length<=m)return t||"";return t.substring(0,m).replace(/\s\S*$/,"")+"..."}
+function hashId(s){let h=0;for(let i=0;i<s.length;i++)h=((h<<5)-h+s.charCodeAt(i))|0;return"a"+Math.abs(h).toString(36)}
+function esc(s){const d=document.createElement("div");d.textContent=s||"";return d.innerHTML}
+
+// View mode toggle (list/grid)
+function setView(mode) {
+  viewMode = mode;
+  try { localStorage.setItem("neuralpulse_viewmode", mode); } catch {}
+  document.getElementById("btnListView").classList.toggle("active", mode === "list");
+  document.getElementById("btnGridView").classList.toggle("active", mode === "grid");
+  selectedArticleId = null;
+  renderArticles();
+  renderDetail();
+  renderPills();
+}
+function initViewToggle() {
+  document.getElementById("btnListView").classList.toggle("active", viewMode === "list");
+  document.getElementById("btnGridView").classList.toggle("active", viewMode === "grid");
+}
+
+// Extract first image URL from HTML content
+function extractImageUrl(article) {
+  const html = article.fullContent || article.description || "";
+  const imgMatch = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+  if (imgMatch && imgMatch[1] && !imgMatch[1].includes("data:") && !imgMatch[1].includes("pixel") && !imgMatch[1].includes("1x1")) return imgMatch[1];
+  const mediaMatch = html.match(/media:content[^>]+url=["']([^"']+)["']/i);
+  if (mediaMatch) return mediaMatch[1];
+  return null;
+}
+function getArticleImage(article) {
+  if (article.image) return article.image;
+  return extractImageUrl(article);
+}
+
+// OG:IMAGE BACKGROUND FETCHER
+const ogImageCache = {};
+let ogFetchQueue = [];
+let ogFetchRunning = false;
+
+function startOgImageFetch(articleList) {
+  ogFetchQueue = articleList.filter(a => !getArticleImage(a) && !ogImageCache.hasOwnProperty(a.id)).slice(0, 60);
+  if (!ogFetchRunning && ogFetchQueue.length) processOgQueue();
+}
+
+async function processOgQueue() {
+  ogFetchRunning = true;
+  while (ogFetchQueue.length) {
+    const batch = ogFetchQueue.splice(0, 4);
+    await Promise.allSettled(batch.map(a => fetchOgImage(a)));
+    if (viewMode === "grid" && !showArchiveView && !showVideoView) {
+      batch.forEach(a => {
+        if (ogImageCache[a.id]) {
+          const el = document.querySelector(`[data-tile-id="${a.id}"] .tile-img-wrap`);
+          if (el) {
+            const existing = el.querySelector(".tile-gradient-placeholder");
+            if (existing) existing.remove();
+            const img = document.createElement("img");
+            img.className = "tile-img";
+            img.src = ogImageCache[a.id];
+            img.loading = "lazy";
+            img.onerror = function() { this.style.display = "none"; };
+            el.insertBefore(img, el.firstChild);
+          }
+        }
+      });
+    }
+  }
+  ogFetchRunning = false;
+}
+
+async function fetchOgImage(article) {
+  if (ogImageCache.hasOwnProperty(article.id)) return;
+  try {
+    const html = await fetchViaProxy(article.link);
+    if (!html) { ogImageCache[article.id] = null; return; }
+    const ogMatch = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
+                 || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+    if (ogMatch && ogMatch[1] && !ogMatch[1].includes("1x1")) {
+      ogImageCache[article.id] = ogMatch[1];
+      const a = articles.find(x => x.id === article.id);
+      if (a) a.image = ogMatch[1];
+    } else {
+      ogImageCache[article.id] = null;
+    }
+  } catch {
+    ogImageCache[article.id] = null;
+  }
+}
+
+// GRADIENT PATTERN GENERATOR
+function hashCode(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
+const CATEGORY_PALETTES = {
+  "Research":   ["#7fdbca","#4aab98","#5bb8a6","#3d8a7a"],
+  "Industry":   ["#ffcb6b","#d4a64a","#e6b856","#b8923a"],
+  "Tools":      ["#c792ea","#9a6abf","#a880cc","#7a50a0"],
+  "Tutorials":  ["#f78c6c","#d06a4a","#e47a5c","#b85838"],
+  "Leadership": ["#e0a458","#c08838","#cc9448","#a87228"],
+};
+
+function generateGradientCSS(article) {
+  const palette = CATEGORY_PALETTES[article.category] || CATEGORY_PALETTES["Research"];
+  const h = hashCode(article.title || article.id);
+  const angle = (h % 360);
+  const c1 = palette[h % palette.length];
+  const c2 = palette[(h + 2) % palette.length];
+  const c3 = palette[(h + 1) % palette.length];
+  return [
+    `linear-gradient(${angle}deg, ${c1}dd, ${c2}aa, ${c3}88)`,
+    `linear-gradient(${(angle+120)%360}deg, ${c1}22, ${c2}44, transparent)`,
+    `radial-gradient(circle at ${30+(h%40)}% ${20+(h%60)}%, ${c1}55, transparent 70%)`,
+  ].join(", ");
+}
+
+function gradientPlaceholderHTML(article, cfg) {
+  const bg = generateGradientCSS(article);
+  const icon = cfg ? cfg.icon : "◉";
+  return `<div class="tile-gradient-placeholder" style="background:${bg}"><span>${icon}</span></div>`;
+}
+
+// ============================================================================
+// TRENDING TOPICS — matches articles against a curated dictionary of real DS concepts
+// ============================================================================
+let activeConcept = null;
+let cachedTopics = []; // { label, articleIds[] }
+
+// Load cached topics from localStorage
+try { const t = localStorage.getItem("neuralpulse_topics"); if (t) cachedTopics = JSON.parse(t); } catch {}
+
+// Curated dictionary of verified data science / AI / ML concepts
+// Each entry: [display label, ...search variants (lowercase)]
+const DS_CONCEPTS = [
+  // Architectures & Models
+  ["Transformer Architecture", "transformer architecture", "transformer model", "transformers"],
+  ["Mixture of Experts", "mixture of experts", "moe model", "sparse mixture"],
+  ["State Space Models", "state space model", "state space models", "mamba", "s4 model"],
+  ["Diffusion Models", "diffusion model", "diffusion models", "denoising diffusion", "stable diffusion"],
+  ["Vision Transformers", "vision transformer", "vision transformers", "vit"],
+  ["Graph Neural Networks", "graph neural network", "graph neural networks", "gnn", "message passing"],
+  ["Generative Adversarial Networks", "generative adversarial", "gan ", "gans "],
+  ["Variational Autoencoders", "variational autoencoder", "variational autoencoders", "vae "],
+  ["Recurrent Neural Networks", "recurrent neural", "lstm", "gru "],
+  ["Convolutional Networks", "convolutional neural", "convolutional network", "cnn "],
+  // Training & Optimization
+  ["Fine-Tuning", "fine-tuning", "fine tuning", "finetuning", "fine-tune"],
+  ["LoRA / Adapters", "lora ", "low-rank adaptation", "qlora", "adapter tuning"],
+  ["Reinforcement Learning", "reinforcement learning", "rlhf", "reward model", "ppo training"],
+  ["Federated Learning", "federated learning", "federated training", "distributed privacy"],
+  ["Contrastive Learning", "contrastive learning", "contrastive loss", "simclr", "clip training"],
+  ["Curriculum Learning", "curriculum learning", "curriculum training"],
+  ["Knowledge Distillation", "knowledge distillation", "model distillation", "teacher student"],
+  ["Quantization", "quantization", "quantized model", "int8", "int4", "gptq", "gguf", "ggml"],
+  ["Model Pruning", "model pruning", "weight pruning", "structured pruning", "sparse model"],
+  ["Gradient Descent", "gradient descent", "stochastic gradient", "adam optimizer", "learning rate"],
+  // NLP & Language
+  ["Retrieval Augmented Generation", "retrieval augmented", "rag pipeline", "rag system", "retrieval-augmented"],
+  ["Prompt Engineering", "prompt engineering", "prompt design", "prompt optimization", "chain of thought"],
+  ["Text Embeddings", "text embedding", "sentence embedding", "word embedding", "embedding model"],
+  ["Named Entity Recognition", "named entity recognition", "named entity", "ner ", "entity extraction"],
+  ["Sentiment Analysis", "sentiment analysis", "sentiment classification", "opinion mining"],
+  ["Machine Translation", "machine translation", "neural translation", "translation model"],
+  ["Text Summarization", "text summarization", "abstractive summarization", "extractive summarization"],
+  ["Question Answering", "question answering", "reading comprehension", "open-domain qa"],
+  ["Tokenization", "tokenization", "tokenizer", "byte pair encoding", "bpe ", "sentencepiece"],
+  // Computer Vision
+  ["Object Detection", "object detection", "yolo ", "detr ", "bounding box"],
+  ["Image Segmentation", "image segmentation", "semantic segmentation", "instance segmentation", "panoptic"],
+  ["Image Generation", "image generation", "text-to-image", "image synthesis"],
+  ["Video Understanding", "video understanding", "video generation", "video prediction", "temporal modeling"],
+  ["Optical Character Recognition", "optical character recognition", "ocr ", "document parsing"],
+  ["3D Reconstruction", "3d reconstruction", "nerf ", "gaussian splatting", "3d generation"],
+  ["Point Clouds", "point cloud", "point clouds", "lidar processing"],
+  // Multimodal & Agents
+  ["Vision-Language Models", "vision-language", "vision language model", "multimodal llm", "vlm "],
+  ["Agentic AI", "agentic ai", "ai agent", "ai agents", "agentic workflow", "tool use", "function calling"],
+  ["Multi-Agent Systems", "multi-agent", "multi agent system", "agent collaboration"],
+  ["Autonomous Systems", "autonomous system", "autonomous driving", "self-driving", "autonomous robot"],
+  ["Multimodal Learning", "multimodal learning", "cross-modal", "multi-modal fusion"],
+  // Data & Features
+  ["Feature Engineering", "feature engineering", "feature selection", "feature extraction"],
+  ["Data Augmentation", "data augmentation", "augmentation strategy", "synthetic data"],
+  ["Anomaly Detection", "anomaly detection", "outlier detection", "novelty detection"],
+  ["Time Series Forecasting", "time series forecasting", "time series prediction", "temporal forecasting"],
+  ["Recommender Systems", "recommender system", "recommendation engine", "collaborative filtering"],
+  ["Causal Inference", "causal inference", "causal discovery", "counterfactual", "do-calculus"],
+  ["Bayesian Methods", "bayesian inference", "bayesian optimization", "bayesian neural", "probabilistic"],
+  // Infrastructure & MLOps
+  ["MLOps", "mlops", "ml pipeline", "model deployment", "model serving"],
+  ["Model Monitoring", "model monitoring", "model drift", "data drift", "concept drift"],
+  ["Edge Deployment", "edge deployment", "edge inference", "on-device", "mobile inference", "edge computing"],
+  ["Distributed Training", "distributed training", "data parallelism", "model parallelism", "tensor parallelism"],
+  ["Vector Databases", "vector database", "vector store", "vector search", "similarity search"],
+  ["GPU Optimization", "gpu optimization", "cuda optimization", "kernel fusion", "flash attention"],
+  // Safety & Ethics
+  ["AI Alignment", "ai alignment", "alignment research", "value alignment", "constitutional ai"],
+  ["AI Safety", "ai safety", "safety research", "red teaming", "adversarial robustness"],
+  ["Explainable AI", "explainable ai", "explainability", "interpretability", "xai ", "model interpretability"],
+  ["Fairness & Bias", "fairness", "algorithmic bias", "bias mitigation", "debiasing"],
+  ["Hallucination", "hallucination", "hallucinations", "factual grounding", "groundedness"],
+  // Evaluation & Research
+  ["Benchmark Evaluation", "benchmark evaluation", "benchmark results", "leaderboard", "evaluation metric"],
+  ["Zero-Shot Learning", "zero-shot", "zero shot learning", "zero-shot classification"],
+  ["Few-Shot Learning", "few-shot", "few shot learning", "in-context learning"],
+  ["Transfer Learning", "transfer learning", "domain adaptation", "pre-trained model"],
+  ["Self-Supervised Learning", "self-supervised", "self supervised learning", "pretext task"],
+  ["Meta-Learning", "meta-learning", "meta learning", "learning to learn"],
+  ["Neural Architecture Search", "neural architecture search", "nas ", "automl"],
+  // Applications
+  ["Drug Discovery", "drug discovery", "molecular generation", "protein folding", "alphafold"],
+  ["Autonomous Vehicles", "autonomous vehicle", "self-driving car", "autonomous driving"],
+  ["Speech Recognition", "speech recognition", "speech-to-text", "automatic speech", "whisper"],
+  ["Text-to-Speech", "text-to-speech", "speech synthesis", "voice cloning", "tts "],
+  ["Code Generation", "code generation", "code completion", "copilot", "code assistant", "coding agent"],
+  ["Robotics", "robotics", "robot learning", "robotic manipulation", "embodied ai"],
+  ["Healthcare AI", "healthcare ai", "medical imaging", "clinical ai", "biomedical"],
+  ["Climate AI", "climate ai", "weather prediction", "climate modeling", "earth observation"],
+  // Emerging
+  ["Mixture of Depths", "mixture of depths"],
+  ["Speculative Decoding", "speculative decoding", "draft model"],
+  ["Chain of Thought", "chain of thought", "chain-of-thought", "reasoning chain", "step-by-step reasoning"],
+  ["Constitutional AI", "constitutional ai", "constitutional training"],
+  ["Synthetic Data", "synthetic data", "data synthesis", "generated training data"],
+  ["Model Merging", "model merging", "model merge", "weight averaging", "model soup"],
+  ["Context Windows", "context window", "context length", "long context", "128k context"],
+  ["Inference Optimization", "inference optimization", "inference speed", "inference efficiency", "kv cache"],
+  ["Structured Outputs", "structured output", "json mode", "function calling", "tool calling"],
+  ["Regression Analysis", "regression analysis", "linear regression", "logistic regression"],
+  ["Clustering", "clustering algorithm", "k-means", "dbscan", "hierarchical clustering"],
+  ["Dimensionality Reduction", "dimensionality reduction", "pca ", "t-sne", "umap "],
+  ["Attention Mechanisms", "attention mechanism", "self-attention", "cross-attention", "multi-head attention"],
+  ["Batch Normalization", "batch normalization", "layer normalization", "group normalization"],
+  ["Data Pipelines", "data pipeline", "etl pipeline", "data engineering", "data ingestion"],
+  ["A/B Testing", "a/b testing", "ab testing", "experiment design", "hypothesis testing"],
+  ["Model Compression", "model compression", "weight sharing", "compact model"],
+];
+
+function extractConceptTopics(articleList) {
+  if (articleList.length < 3) return [];
+
+  const results = []; // { label, articleIds }
+
+  for (const [label, ...variants] of DS_CONCEPTS) {
+    const matchedIds = [];
+
+    articleList.forEach((a, idx) => {
+      const text = (a.title + " " + (a.description || "")).toLowerCase();
+      for (const v of variants) {
+        if (text.includes(v)) { matchedIds.push(a.id); break; }
+      }
+    });
+
+    if (matchedIds.length >= 2) {
+      results.push({ label, articleIds: matchedIds });
+    }
+  }
+
+  // Sort by article count descending, cap at 18
+  results.sort((a, b) => b.articleIds.length - a.articleIds.length);
+  return results.slice(0, 18);
+}
+
+function updateConceptTopics() {
+  cachedTopics = extractConceptTopics(articles);
+  if (cachedTopics.length > 0) {
+    try { localStorage.setItem("neuralpulse_topics", JSON.stringify(cachedTopics)); } catch {}
+  }
+}
+
+function renderTrends() {
+  const sidebar = document.getElementById("trendsSidebar");
+  const dropdown = document.getElementById("trendsDropdown");
+  if (!articles.length) { sidebar.style.display = "none"; if(dropdown) dropdown.innerHTML=""; return; }
+
+  if (!cachedTopics.length) updateConceptTopics();
+
+  if (cachedTopics.length === 0) { sidebar.style.display = "none"; if(dropdown) dropdown.innerHTML=""; return; }
+
+  // Desktop sidebar
+  sidebar.style.display = "block";
+  sidebar.innerHTML = `
+    <div class="trends-header"><div class="trends-header-dot"></div>Trending<button class="trend-netbtn" onclick="refreshTrends()" title="Refresh topics" style="margin-left:auto">↻</button><button class="trend-netbtn" onclick="openNetwork()">◎ Graph</button></div>
+    ${cachedTopics.map(t => `
+      <div class="trend-item${activeConcept === t.label ? " active" : ""}" onclick="filterByTopic('${t.label.replace(/'/g, "\\'")}')">
+        <span class="trend-label">${esc(t.label)}</span>
+        <span class="trend-count">${t.articleIds.length}</span>
+      </div>
+    `).join("")}
+    <div id="trendClear" class="trend-clear" style="${activeConcept ? "display:block" : "display:none"}" onclick="clearConcept()">✕ Clear filter</div>
+  `;
+
+  // Mobile dropdown content
+  if (dropdown) {
+    dropdown.innerHTML = cachedTopics.map(t => `
+      <div class="trend-item${activeConcept === t.label ? " active" : ""}" onclick="filterByTopic('${t.label.replace(/'/g, "\\'")}');closeTrendsDropdown()">
+        <span class="trend-label">${esc(t.label)}</span>
+        <span class="trend-count">${t.articleIds.length}</span>
+      </div>
+    `).join("") +
+    (activeConcept ? `<div class="trend-clear" style="display:block" onclick="clearConcept();closeTrendsDropdown()">✕ Clear filter</div>` : "") +
+    `<button class="trend-refresh" onclick="refreshTrends();closeTrendsDropdown()">↻ Refresh topics</button>`;
+  }
+
+  // Update mobile button text
+  const mobileBtn = document.querySelector(".trends-mobile-btn");
+  if (mobileBtn) {
+    mobileBtn.innerHTML = activeConcept
+      ? `<span class="tm-dot"></span>${activeConcept} ✕`
+      : `<span class="tm-dot"></span>Topics ▾`;
+    mobileBtn.classList.toggle("active", !!activeConcept);
+    if (activeConcept) {
+      mobileBtn.onclick = function(e) {
+        if (e.target === mobileBtn || e.target.classList.contains("tm-dot")) {
+          clearConcept(); closeTrendsDropdown();
+        }
+      };
+    } else {
+      mobileBtn.onclick = toggleTrendsDropdown;
+    }
+  }
+}
+
+function filterByTopic(label) {
+  activeConcept = activeConcept === label ? null : label;
+  renderTrends();
+  renderArticles();
+}
+
+function filterByConcept(concept) { filterByTopic(concept); }
+
+function clearConcept() {
+  activeConcept = null;
+  renderTrends();
+  renderArticles();
+}
+
+function refreshTrends() {
+  try { localStorage.removeItem("neuralpulse_topics"); } catch {}
+  cachedTopics = [];
+  activeConcept = null;
+  updateConceptTopics();
+  renderTrends();
+  renderArticles();
+  showToast("✓ Topics refreshed");
+}
+
+// ============================================================================
+// CONCEPT NETWORK GRAPH — force-directed co-occurrence visualization
+// ============================================================================
+let networkAnim = null;
+
+function buildCoOccurrenceGraph() {
+  const topics = cachedTopics;
+  if (!topics.length) return null;
+
+  // Build nodes
+  const nodes = topics.map((t, i) => ({
+    id: i,
+    label: t.label,
+    count: t.articleIds.length,
+    articleIds: new Set(t.articleIds),
+    x: 0, y: 0, vx: 0, vy: 0,
+  }));
+
+  // Build edges — two concepts share an edge if they co-occur in at least 1 article
+  const edges = [];
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      let shared = 0;
+      for (const id of nodes[i].articleIds) {
+        if (nodes[j].articleIds.has(id)) shared++;
+      }
+      if (shared > 0) {
+        edges.push({ source: i, target: j, weight: shared });
+      }
+    }
+  }
+
+  return { nodes, edges };
+}
+
+function openNetwork() {
+  const graph = buildCoOccurrenceGraph();
+  if (!graph || graph.nodes.length < 2) { showToast("Not enough concepts to visualize"); return; }
+
+  const overlay = document.getElementById("networkOverlay");
+  overlay.style.display = "flex";
+  document.body.style.overflow = "hidden";
+
+  const maxWeight = Math.max(...graph.edges.map(e => e.weight), 1);
+
+  overlay.innerHTML = `
+    <div class="network-topbar">
+      <div class="network-title"><div class="network-title-dot"></div>Concept Co-occurrence Network</div>
+      <button class="network-close" onclick="closeNetwork()">Close ✕</button>
+    </div>
+    <div class="network-legend">
+      <span style="color:var(--text-dim)">Node size = article count</span>
+      <span style="color:var(--text-dim)">·</span>
+      <span style="color:var(--text-dim)">Edge thickness = shared articles</span>
+      <span style="color:var(--text-dim)">·</span>
+      <span style="color:var(--text-dim)">Click a node to filter</span>
+    </div>
+    <div class="network-canvas-wrap" id="networkCanvasWrap">
+      <canvas id="networkCanvas"></canvas>
+    </div>`;
+
+  const wrap = document.getElementById("networkCanvasWrap");
+  const canvas = document.getElementById("networkCanvas");
+  const ctx = canvas.getContext("2d");
+  const tooltip = document.getElementById("networkTooltip");
+
+  function resize() {
+    const rect = wrap.getBoundingClientRect();
+    canvas.width = rect.width * 2; // retina
+    canvas.height = rect.height * 2;
+    canvas.style.width = rect.width + "px";
+    canvas.style.height = rect.height + "px";
+    ctx.setTransform(2, 0, 0, 2, 0, 0); // retina scale
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  const W = () => canvas.width / 2;
+  const H = () => canvas.height / 2;
+
+  // Color palette for nodes
+  const palette = ["#7fdbca","#c792ea","#ffcb6b","#f78c6c","#82aaff","#c3e88d","#ff5370","#89ddff","#e0a458","#d4bfff"];
+
+  // Initialize positions in a circle
+  const cx = () => W() / 2, cy = () => H() / 2;
+  const initRadius = Math.min(W(), H()) * 0.3;
+  graph.nodes.forEach((n, i) => {
+    const angle = (i / graph.nodes.length) * Math.PI * 2;
+    n.x = cx() + Math.cos(angle) * initRadius;
+    n.y = cy() + Math.sin(angle) * initRadius;
+  });
+
+  let hoveredNode = null;
+  let dragNode = null;
+
+  // Force simulation
+  function simulate() {
+    const nodes = graph.nodes;
+    const edges = graph.edges;
+    const w = W(), h = H();
+    const centerX = w / 2, centerY = h / 2;
+
+    // Repulsion between all nodes
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        let dx = nodes[j].x - nodes[i].x;
+        let dy = nodes[j].y - nodes[i].y;
+        let dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        let force = 8000 / (dist * dist);
+        let fx = (dx / dist) * force;
+        let fy = (dy / dist) * force;
+        nodes[i].vx -= fx; nodes[i].vy -= fy;
+        nodes[j].vx += fx; nodes[j].vy += fy;
+      }
+    }
+
+    // Attraction along edges
+    for (const e of edges) {
+      const a = nodes[e.source], b = nodes[e.target];
+      let dx = b.x - a.x, dy = b.y - a.y;
+      let dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      let force = (dist - 120) * 0.005 * (1 + e.weight * 0.3);
+      let fx = (dx / dist) * force;
+      let fy = (dy / dist) * force;
+      a.vx += fx; a.vy += fy;
+      b.vx -= fx; b.vy -= fy;
+    }
+
+    // Center gravity
+    for (const n of nodes) {
+      n.vx += (centerX - n.x) * 0.002;
+      n.vy += (centerY - n.y) * 0.002;
+    }
+
+    // Apply velocity with damping
+    for (const n of nodes) {
+      if (n === dragNode) continue;
+      n.vx *= 0.85; n.vy *= 0.85;
+      n.x += n.vx; n.y += n.vy;
+      // Keep in bounds
+      const r = 20;
+      n.x = Math.max(r, Math.min(w - r, n.x));
+      n.y = Math.max(r, Math.min(h - r, n.y));
+    }
+  }
+
+  function draw() {
+    const w = W(), h = H();
+    ctx.clearRect(0, 0, w, h);
+
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+
+    // Draw edges
+    for (const e of graph.edges) {
+      const a = graph.nodes[e.source], b = graph.nodes[e.target];
+      const alpha = 0.08 + (e.weight / maxWeight) * 0.25;
+      const width = 0.5 + (e.weight / maxWeight) * 3;
+      const highlight = hoveredNode && (e.source === hoveredNode.id || e.target === hoveredNode.id);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.strokeStyle = highlight
+        ? (isLight ? "rgba(122,95,176,0.5)" : "rgba(199,146,234,0.5)")
+        : (isLight ? `rgba(0,0,0,${alpha})` : `rgba(255,255,255,${alpha})`);
+      ctx.lineWidth = highlight ? width + 1 : width;
+      ctx.stroke();
+    }
+
+    // Draw nodes
+    for (const n of graph.nodes) {
+      const r = 8 + Math.sqrt(n.count) * 5;
+      const color = palette[n.id % palette.length];
+      const isHovered = hoveredNode === n;
+      const isActive = activeConcept === n.label;
+
+      // Glow
+      if (isHovered || isActive) {
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, r + 8, 0, Math.PI * 2);
+        ctx.fillStyle = color.replace(")", ",0.15)").replace("rgb", "rgba");
+        ctx.fill();
+      }
+
+      // Circle
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = isHovered || isActive ? color : color.replace(")", ",0.7)").replace("rgb", "rgba").replace("#", "#");
+      // For hex colors, use directly with opacity via globalAlpha
+      ctx.globalAlpha = isHovered || isActive ? 1 : 0.7;
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      // Border
+      ctx.strokeStyle = isLight ? "rgba(0,0,0,0.1)" : "rgba(255,255,255,0.15)";
+      ctx.lineWidth = isHovered ? 2 : 1;
+      ctx.stroke();
+
+      // Label
+      ctx.font = `${isHovered ? "600" : "500"} ${isHovered ? 12 : 11}px ${getComputedStyle(document.body).getPropertyValue("--font-body")}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = isLight ? "#1a1612" : "#edf2f7";
+      ctx.globalAlpha = isHovered || isActive ? 1 : 0.8;
+      ctx.fillText(n.label, n.x, n.y + r + 14);
+      ctx.globalAlpha = 1;
+
+      // Article count inside node
+      ctx.font = `700 ${Math.max(9, r * 0.7)}px ${getComputedStyle(document.body).getPropertyValue("--font-mono")}`;
+      ctx.fillStyle = isLight ? "rgba(0,0,0,0.7)" : "rgba(255,255,255,0.9)";
+      ctx.fillText(n.count, n.x, n.y);
+    }
+  }
+
+  function frame() {
+    simulate();
+    draw();
+    networkAnim = requestAnimationFrame(frame);
+  }
+  frame();
+
+  // Mouse interaction
+  function getNodeAt(mx, my) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (mx - rect.left);
+    const y = (my - rect.top);
+    for (const n of graph.nodes) {
+      const r = 8 + Math.sqrt(n.count) * 5;
+      const dx = n.x - x, dy = n.y - y;
+      if (dx * dx + dy * dy < (r + 5) * (r + 5)) return n;
+    }
+    return null;
+  }
+
+  canvas.addEventListener("mousemove", (e) => {
+    const node = getNodeAt(e.clientX, e.clientY);
+    hoveredNode = node;
+    canvas.style.cursor = node ? "pointer" : "default";
+
+    if (node) {
+      // Find connected concepts
+      const connected = graph.edges
+        .filter(ed => ed.source === node.id || ed.target === node.id)
+        .map(ed => {
+          const otherId = ed.source === node.id ? ed.target : ed.source;
+          return `${graph.nodes[otherId].label} (${ed.weight})`;
+        });
+
+      tooltip.style.display = "block";
+      tooltip.innerHTML = `<strong>${esc(node.label)}</strong> · ${node.count} articles` +
+        (connected.length ? `<br><span style="color:var(--text-dim);font-size:11px">Connected: ${connected.slice(0,5).join(", ")}${connected.length>5?"...":""}</span>` : "");
+      tooltip.style.left = (e.clientX + 16) + "px";
+      tooltip.style.top = (e.clientY - 10) + "px";
+    } else {
+      tooltip.style.display = "none";
+    }
+  });
+
+  canvas.addEventListener("click", (e) => {
+    const node = getNodeAt(e.clientX, e.clientY);
+    if (node) {
+      closeNetwork();
+      filterByTopic(node.label);
+    }
+  });
+
+  // Drag support
+  canvas.addEventListener("mousedown", (e) => {
+    const node = getNodeAt(e.clientX, e.clientY);
+    if (node) { dragNode = node; dragNode.vx = 0; dragNode.vy = 0; }
+  });
+
+  canvas.addEventListener("mousemove", (e) => {
+    if (dragNode) {
+      const rect = canvas.getBoundingClientRect();
+      dragNode.x = e.clientX - rect.left;
+      dragNode.y = e.clientY - rect.top;
+      dragNode.vx = 0; dragNode.vy = 0;
+    }
+  });
+
+  window.addEventListener("mouseup", () => { dragNode = null; });
+}
+
+function closeNetwork() {
+  if (networkAnim) { cancelAnimationFrame(networkAnim); networkAnim = null; }
+  document.getElementById("networkOverlay").style.display = "none";
+  document.getElementById("networkTooltip").style.display = "none";
+  document.body.style.overflow = "";
+}
+
+// ============================================================================
+// VIDEOS TAB — curated classics + live RSS from top DS YouTube channels
+// ============================================================================
+let showVideoView = false;
+let videoItems = []; // fetched from RSS
+let videosCachedAt = null;
+
+// Load cached videos
+try {
+  const cv = localStorage.getItem("neuralpulse_videos");
+  if (cv) { const p = JSON.parse(cv); videoItems = p.videos || []; videosCachedAt = p.cachedAt ? new Date(p.cachedAt) : null; }
+} catch {}
+
+// YouTube channel RSS feeds — format: videos.xml?channel_id=ID
+const YT_CHANNELS = [
+  {id:"UCYO_jab_esuFRV4b17AJtAw", name:"3Blue1Brown", tag:"Math"},
+  {id:"UCWN3xxRkmTPphBnUMdMzcvE", name:"Andrej Karpathy", tag:"LLMs"},
+  {id:"UCr8O8l5cCX85Oem1d18EezQ", name:"StatQuest", tag:"ML Fundamentals"},
+  {id:"UCfzlCWGWYyIQ0aLC5w48gBQ", name:"Sentdex", tag:"Python & ML"},
+  {id:"UCZHmQk67mSJgfCCTn7xBfew", name:"Yannic Kilcher", tag:"Research Papers"},
+  {id:"UCbfYPyITQ-7l4upoX8nvctg", name:"Two Minute Papers", tag:"Research"},
+  {id:"UC4JX40jDee_tINbkjycV4Sg", name:"Tech With Tim", tag:"Python"},
+  {id:"UC0RhatS1pyxInC00YKjjBqQ", name:"GeeksforGeeks", tag:"Coding"},
+  {id:"UCVhQ2NnY5Rskt6UjCUkJ_DA", name:"Corey Schafer", tag:"Python"},
+  {id:"UCkw4JCwteGrDHIsyIIKo4tQ", name:"Edureka", tag:"MLOps"},
+  {id:"UC_x5XG1OV2P6uZZ5FSM9Ttw", name:"Google for Developers", tag:"Tools"},
+  {id:"UCiT9RITQ9PW6BhXK0y2jaeg", name:"Ken Jee", tag:"Data Science"},
+];
+
+// Curated classics — timeless DS/ML tutorials
+const CURATED_VIDEOS = [
+  // ML Fundamentals & Math
+  {title:"Neural Networks — 3Blue1Brown Full Series", channel:"3Blue1Brown", tag:"Math", url:"https://www.youtube.com/playlist?list=PLZHQObOWTQDNU6R1_67000Dx_ZCJB-3pi", desc:"The best visual intro to neural networks ever made. Covers neurons, gradient descent, backpropagation."},
+  {title:"Essence of Linear Algebra", channel:"3Blue1Brown", tag:"Math", url:"https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab", desc:"Geometric intuition for vectors, matrices, eigenvalues — the math that powers ML."},
+  {title:"StatQuest: Machine Learning Fundamentals", channel:"StatQuest", tag:"ML Fundamentals", url:"https://www.youtube.com/playlist?list=PLblh5JKOoLUICTaGLRoHQDuF_7q2GfuJF", desc:"Decision trees, random forests, SVMs, PCA, gradient boosting — clearly explained with visual examples."},
+  {title:"Stanford CS229: Machine Learning (Andrew Ng)", channel:"Stanford Online", tag:"ML Fundamentals", url:"https://www.youtube.com/playlist?list=PLoROMvodv4rMiGQp3WXShtMGgzqpfVfbU", desc:"The foundational ML course. Linear algebra, probability, supervised/unsupervised learning, deep learning."},
+  // LLMs & NLP
+  {title:"Let's Build GPT From Scratch", channel:"Andrej Karpathy", tag:"LLMs", url:"https://www.youtube.com/watch?v=kCc8FmEb1nY", desc:"Build a GPT language model from scratch in Python — the most watched LLM tutorial ever."},
+  {title:"Let's Build the GPT Tokenizer", channel:"Andrej Karpathy", tag:"LLMs", url:"https://www.youtube.com/watch?v=zduSFxRajkE", desc:"Deep dive into BPE tokenization — how text becomes tokens for language models."},
+  {title:"Attention Is All You Need (Transformer Explained)", channel:"Yannic Kilcher", tag:"LLMs", url:"https://www.youtube.com/watch?v=iDulhoQ2pro", desc:"Line-by-line walkthrough of the transformer paper that launched the LLM revolution."},
+  {title:"Intro to Large Language Models", channel:"Andrej Karpathy", tag:"LLMs", url:"https://www.youtube.com/watch?v=zjkBMFhNj_g", desc:"One-hour overview of LLMs — training, RLHF, prompting, tool use, and future directions."},
+  // Computer Vision
+  {title:"Stanford CS231n: CNNs for Visual Recognition", channel:"Stanford Online", tag:"Computer Vision", url:"https://www.youtube.com/playlist?list=PL3FW7Lu3i5JvHM8ljYj-zLfQRF3EO8sYv", desc:"The gold standard CV course — CNNs, detection, segmentation, generative models."},
+  {title:"PyTorch Image Classification Tutorial", channel:"Sentdex", tag:"Computer Vision", url:"https://www.youtube.com/watch?v=BzcBsTou0C0", desc:"Hands-on image classification with PyTorch from loading data to training a CNN."},
+  // Python & Coding
+  {title:"Python for Data Science — Full Course", channel:"freeCodeCamp", tag:"Python", url:"https://www.youtube.com/watch?v=LHBE6Q9XlzI", desc:"12-hour comprehensive Python course covering NumPy, Pandas, Matplotlib, and data analysis."},
+  {title:"Neural Networks from Scratch in Python", channel:"Sentdex", tag:"Python", url:"https://www.youtube.com/playlist?list=PLQVvvaa0QuDcjD5BAw2DxE6OF2tius3V3", desc:"Build a neural network using only NumPy — understand every line of the forward/backward pass."},
+  {title:"Python OOP Tutorial for Data Scientists", channel:"Corey Schafer", tag:"Python", url:"https://www.youtube.com/playlist?list=PL-osiE80TeTsqhIuOqKhwlXsIBIdSeYtc", desc:"Master classes, inheritance, decorators — essential Python skills for clean ML code."},
+  // MLOps & Deployment
+  {title:"MLOps Course — From Model to Production", channel:"DataTalksClub", tag:"MLOps", url:"https://www.youtube.com/playlist?list=PL3MmuxUbc_hIUISrluw_A7wDSmfOhErJK", desc:"Full MLOps course — experiment tracking, orchestration, model deployment, monitoring."},
+  {title:"Docker for Data Science", channel:"Tech With Tim", tag:"MLOps", url:"https://www.youtube.com/watch?v=0qG_0CPQhpg", desc:"Containerize your ML projects — Docker basics, Dockerfiles, volumes, and compose for DS workflows."},
+];
+
+async function fetchVideoFeeds() {
+  const all = [];
+  const promises = YT_CHANNELS.map(async ch => {
+    const url = `https://www.youtube.com/feeds/videos.xml?channel_id=${ch.id}`;
+    try {
+      const xml = await fetchXML(url);
+      if (!xml) return [];
+      const p = new DOMParser(), d = p.parseFromString(xml, "text/xml");
+      const entries = d.querySelectorAll("entry");
+      const vids = [];
+      entries.forEach((e, i) => {
+        if (i >= 10) return; // 10 latest per channel
+        const title = e.querySelector("title")?.textContent || "";
+        const link = e.querySelector("link[href]");
+        const videoId = e.querySelector("videoId")?.textContent || "";
+        const published = e.querySelector("published")?.textContent || "";
+        vids.push({
+          title,
+          url: link ? link.getAttribute("href") : `https://www.youtube.com/watch?v=${videoId}`,
+          videoId: videoId || (link ? new URL(link.getAttribute("href")).searchParams.get("v") : ""),
+          channel: ch.name,
+          tag: ch.tag,
+          date: published,
+          type: "rss",
+        });
+      });
+      return vids;
+    } catch { return []; }
+  });
+
+  const results = await Promise.allSettled(promises);
+  results.forEach(r => { if (r.status === "fulfilled") all.push(...r.value); });
+  all.sort((a, b) => new Date(b.date) - new Date(a.date));
+  return all;
+}
+
+function toggleVideoView() {
+  showVideoView = !showVideoView;
+  showArchiveView = false;
+  selectedArticleId = null;
+  activeConcept = null;
+
+  document.getElementById("btnVideoToggle").classList.toggle("active", showVideoView);
+  document.getElementById("btnArchiveToggle").classList.remove("active");
+  document.getElementById("toolbar").style.display = (articles.length || showVideoView) ? "flex" : "none";
+
+  if (showVideoView) {
+    document.getElementById("trendsSidebar").style.display = "none";
+    document.getElementById("detailPanel").style.display = "none";
+    renderVideoList();
+  } else {
+    renderTrends();
+    renderPills();
+    renderArticles();
+  }
+}
+
+async function renderVideoList() {
+  const list = document.getElementById("articleList");
+  const q = document.getElementById("searchInput").value.toLowerCase();
+
+  // Show cached + curated immediately
+  let html = "";
+
+  // Curated Classics section
+  const filteredCurated = CURATED_VIDEOS.filter(v =>
+    !q || v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q) || v.tag.toLowerCase().includes(q) || v.desc.toLowerCase().includes(q)
+  );
+
+  if (filteredCurated.length) {
+    html += `<div class="video-section-header"><div class="video-section-dot" style="background:var(--accent-amber)"></div>Curated Classics</div>`;
+    filteredCurated.forEach(v => {
+      const thumb = v.url.includes("watch?v=") ? `https://img.youtube.com/vi/${v.url.split("v=")[1].split("&")[0]}/mqdefault.jpg` : "";
+      html += `<div class="video-card" onclick="window.open('${v.url}','_blank')">
+        ${thumb ? `<img class="video-thumb" src="${thumb}" alt="" loading="lazy" onerror="this.outerHTML='<div class=video-thumb-placeholder>▶</div>'">` : `<div class="video-thumb-placeholder">▶</div>`}
+        <div class="video-info">
+          <div class="video-title">${esc(v.title)}</div>
+          <div class="video-meta"><span class="video-channel">${esc(v.channel)}</span><span class="video-tag">${esc(v.tag)}</span></div>
+          <div style="font-size:12px;color:var(--text-dim);margin-top:4px;line-height:1.4;">${esc(v.desc)}</div>
+        </div>
+      </div>`;
+    });
+  }
+
+  // Latest from channels (RSS)
+  const filteredRss = (videoItems.length ? videoItems : []).filter(v =>
+    !q || v.title.toLowerCase().includes(q) || v.channel.toLowerCase().includes(q) || v.tag.toLowerCase().includes(q)
+  );
+
+  if (filteredRss.length) {
+    html += `<div class="video-section-header"><div class="video-section-dot" style="background:var(--accent-teal)"></div>Latest from Channels${videosCachedAt ? ` <span style="font-weight:400;color:var(--text-faint);letter-spacing:0;text-transform:none;font-size:10px;margin-left:6px;">· ${formatCacheAge.call({}, videosCachedAt)}</span>` : ""}</div>`;
+    filteredRss.slice(0, 50).forEach(v => {
+      const thumb = v.videoId ? `https://img.youtube.com/vi/${v.videoId}/mqdefault.jpg` : "";
+      html += `<div class="video-card" onclick="window.open('${v.url}','_blank')">
+        ${thumb ? `<img class="video-thumb" src="${thumb}" alt="" loading="lazy" onerror="this.outerHTML='<div class=video-thumb-placeholder>▶</div>'">` : `<div class="video-thumb-placeholder">▶</div>`}
+        <div class="video-info">
+          <div class="video-title">${esc(v.title)}</div>
+          <div class="video-meta"><span class="video-channel">${esc(v.channel)}</span><span class="video-tag">${esc(v.tag)}</span><span>${formatDate(v.date)}</span></div>
+        </div>
+      </div>`;
+    });
+  } else if (!videoItems.length) {
+    html += `<div class="video-section-header"><div class="video-section-dot" style="background:var(--accent-teal)"></div>Latest from Channels</div>`;
+    html += `<div style="padding:16px;font-size:13px;color:var(--text-dim);">Fetching latest videos from ${YT_CHANNELS.length} channels...</div>`;
+  }
+
+  if (!html) {
+    html = `<div class="empty-state"><div class="empty-icon">▶</div><div class="empty-title">No matching videos</div><div class="empty-desc">Try a different search term.</div></div>`;
+  }
+
+  list.innerHTML = html;
+  document.getElementById("footerCount").textContent = `NeuralPulse · ${filteredCurated.length + filteredRss.length} videos`;
+
+  // Fetch fresh RSS in background if stale or empty
+  const staleMs = 60 * 60 * 1000; // 1 hour
+  if (!videoItems.length || !videosCachedAt || (new Date() - videosCachedAt > staleMs)) {
+    const fresh = await fetchVideoFeeds();
+    if (fresh.length) {
+      videoItems = fresh;
+      videosCachedAt = new Date();
+      try { localStorage.setItem("neuralpulse_videos", JSON.stringify({ videos: videoItems.slice(0, 100), cachedAt: videosCachedAt.toISOString() })); } catch {}
+      if (showVideoView) renderVideoList(); // Re-render with fresh data
+    }
+  }
+}
+
+// Fix formatCacheAge to accept a date param
+const _origFormatCacheAge = formatCacheAge;
+formatCacheAge = function(dt) {
+  const d = dt || articlesCachedAt;
+  if (!d) return null;
+  const mins = Math.floor((new Date() - new Date(d)) / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  return `${days}d ago`;
+};
+
+// ============================================================================
+// JAN.AI CONNECTION
+// ============================================================================
+async function checkJanConnection() {
+  try {
+    const resp = await fetch(`${JAN_API_URL}/models`, { signal: AbortSignal.timeout(5000) });
+    if (!resp.ok) throw new Error("Not OK");
+    const data = await resp.json();
+    janModels = (data.data || []).map(m => m.id);
+    janConnected = janModels.length > 0;
+    if (janConnected && !janSelectedModel) {
+      janSelectedModel = janModels[0];
+    }
+    return janConnected;
+  } catch (e) {
+    janConnected = false;
+    janModels = [];
+    return false;
+  }
+}
+
+// ============================================================================
+// CHATBOT — sends to Jan.ai local API (OpenAI-compatible)
+// ============================================================================
+async function sendChatMessage(userMsg) {
+  if (chatStreaming || !userMsg.trim()) return;
+  chatMessages.push({ role: "user", content: userMsg });
+  chatStreaming = true;
+  renderChat();
+
+  // Build messages with article context
+  const systemMsg = `You are a helpful AI assistant embedded in a news reader app called NeuralPulse. The user is reading an article and has questions about it. Be concise, insightful, and reference specific parts of the article when relevant.
+
+ARTICLE TITLE: ${currentReaderArticle?.title || "Unknown"}
+SOURCE: ${currentReaderArticle?.source || "Unknown"}
+DATE: ${currentReaderArticle?.date || "Unknown"}
+
+ARTICLE CONTENT:
+${currentArticleText.substring(0, 8000)}`;
+
+  const apiMessages = [
+    { role: "system", content: systemMsg },
+    ...chatMessages
+  ];
+
+  try {
+    const resp = await fetch(`${JAN_API_URL}/chat/completions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: janSelectedModel,
+        messages: apiMessages,
+        max_tokens: 1024,
+        temperature: 0.7,
+        stream: false,
+      }),
+    });
+
+    if (!resp.ok) throw new Error(`API error: ${resp.status}`);
+    const data = await resp.json();
+    const text = data.choices?.[0]?.message?.content || "Sorry, I couldn't generate a response.";
+    chatMessages.push({ role: "assistant", content: text });
+  } catch (e) {
+    console.error("Jan API error:", e);
+    chatMessages.push({ role: "assistant", content: `⚠ Could not reach Jan. Make sure:\n\n1. Jan is running on your machine\n2. The local API server is enabled (Jan → Settings → Advanced → Local API Server → ON)\n3. A model is loaded and active\n\nThe API should be at: ${JAN_API_URL}` });
+  }
+
+  chatStreaming = false;
+  renderChat();
+}
+
+function renderChat() {
+  const mc = document.getElementById("chatMessages");
+  if (!mc) return;
+
+  if (chatMessages.length === 0) {
+    mc.innerHTML = `
+      <div class="chat-welcome">
+        <div class="chat-welcome-icon">💬</div>
+        <div class="chat-welcome-title">Ask about this article</div>
+        <div class="chat-welcome-text">Powered by your local Jan model. I've read the article and can answer questions, explain concepts, or discuss implications.</div>
+        <div>
+          <span class="chat-suggestion" onclick="useSuggestion('Summarize the key points')">Summarize key points</span>
+          <span class="chat-suggestion" onclick="useSuggestion('What are the main implications?')">Main implications</span>
+          <span class="chat-suggestion" onclick="useSuggestion('Explain the technical concepts')">Explain the tech</span>
+          <span class="chat-suggestion" onclick="useSuggestion('What are the limitations or criticisms?')">Limitations</span>
+        </div>
+      </div>`;
+    return;
+  }
+
+  mc.innerHTML = chatMessages.map(m => `
+    <div class="chat-msg ${m.role}">
+      <div class="chat-msg-label">${m.role === "user" ? "You" : "Jan AI"}</div>
+      <div class="chat-msg-bubble">${esc(m.content)}</div>
+    </div>`).join("") + (chatStreaming ? `
+    <div class="chat-msg assistant">
+      <div class="chat-msg-label">Jan AI</div>
+      <div class="chat-msg-bubble"><div class="chat-typing"><div class="chat-typing-dot"></div><div class="chat-typing-dot"></div><div class="chat-typing-dot"></div></div></div>
+    </div>` : "");
+
+  mc.scrollTop = mc.scrollHeight;
+}
+
+function useSuggestion(t) { const i = document.getElementById("chatInput"); if (i) { i.value = t; handleChatSend(); } }
+
+function handleChatSend() {
+  const i = document.getElementById("chatInput");
+  if (!i) return;
+  const m = i.value.trim();
+  if (!m) return;
+  i.value = "";
+  i.style.height = "40px";
+  sendChatMessage(m);
+}
+
+function clearChat() { chatMessages = []; renderChat(); }
+
+async function toggleChat() {
+  chatVisible = !chatVisible;
+  if (chatVisible) {
+    await checkJanConnection();
+    injectChatSidebar();
+  } else {
+    removeChatSidebar();
+  }
+  // Update the chat toggle button text
+  const btn = document.querySelector(".chat-toggle");
+  if (btn) {
+    btn.classList.toggle("active", chatVisible);
+    btn.innerHTML = `💬 ${chatVisible ? "Hide" : "Ask"} AI`;
+  }
+}
+
+function injectChatSidebar() {
+  if (document.getElementById("chatSidebar")) return; // already open
+  const a = currentReaderArticle; if (!a) return;
+  const dot = janConnected ? "connected" : "disconnected";
+  const sidebar = document.createElement("div");
+  sidebar.id = "chatSidebar";
+  sidebar.className = "chat-sidebar";
+  sidebar.innerHTML = `
+    <div class="chat-header">
+      <div class="chat-header-top">
+        <div class="chat-header-left">
+          <div class="chat-header-dot ${dot}"></div>
+          <div class="chat-header-title">Article Assistant</div>
+        </div>
+        <button class="chat-clear" onclick="clearChat()">Clear</button>
+      </div>
+      <div class="chat-model-row">
+        <select class="chat-model-select" onchange="onModelChange(this)" id="modelSelect">
+          ${janModels.length ? janModels.map(m => `<option value="${m}" ${m===janSelectedModel?"selected":""}>${m}</option>`).join("") : `<option disabled selected>No models found</option>`}
+        </select>
+        <span class="chat-status ${janConnected?"ok":"err"}">${janConnected?"● Connected":"○ Disconnected"}</span>
+      </div>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-area">
+      <textarea id="chatInput" class="chat-input" placeholder="Ask about this article..." rows="1"
+        onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();handleChatSend()}"
+        oninput="this.style.height='40px';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
+      <button class="chat-send" onclick="handleChatSend()">↑</button>
+    </div>`;
+  document.getElementById("readerOverlay").appendChild(sidebar);
+  renderChat();
+}
+
+function removeChatSidebar() {
+  const el = document.getElementById("chatSidebar");
+  if (el) el.remove();
+}
+
+function onModelChange(sel) { janSelectedModel = sel.value; }
+
+// ============================================================================
+// CORS PROXY + RSS
+// ============================================================================
+async function fetchViaProxy(url){for(const p of PROXIES){try{const r=await fetch(p(url),{signal:AbortSignal.timeout(8000)});if(!r.ok)continue;return await r.text()}catch{}}return null}
+async function fetchXML(u){const t=await fetchViaProxy(u);if(t&&(t.includes("<item")||t.includes("<entry")||t.includes("<feed")))return t;return null}
+function parseXML(xml,name,cat){const p=new DOMParser(),d=p.parseFromString(xml,"text/xml"),items=[];const ri=d.querySelectorAll("item");if(ri.length){ri.forEach((item,i)=>{if(i>=25)return;const mc=item.querySelector("content[url]")||item.querySelector("thumbnail[url]");const enc=item.querySelector("enclosure[url]");const desc=item.querySelector("description")?.textContent||"";const imgInDesc=(desc.match(/<img[^>]+src=["']([^"']+)["']/i)||[])[1]||"";const image=mc?mc.getAttribute("url"):enc?enc.getAttribute("url"):imgInDesc;items.push({title:item.querySelector("title")?.textContent||"",link:item.querySelector("link")?.textContent||"#",desc:desc,fullContent:item.querySelector("encoded")?.textContent||"",pubDate:item.querySelector("pubDate")?.textContent||"",author:item.querySelector("creator, author")?.textContent||"",image:image||""})})}else{d.querySelectorAll("entry").forEach((e,i)=>{if(i>=25)return;const altLink=e.querySelector('link[rel="alternate"][href]');const anyLink=e.querySelector("link[href]");const l=altLink||anyLink;const idEl=e.querySelector("id");const allAuthors=Array.from(e.querySelectorAll("author name")).map(n=>n.textContent).filter(Boolean);const contentEl=e.querySelector("content");const summaryEl=e.querySelector("summary");const mc=e.querySelector("content[url]")||e.querySelector("thumbnail[url]");const entryHtml=(contentEl?.textContent||summaryEl?.textContent||"");const imgInEntry=(entryHtml.match(/<img[^>]+src=["']([^"']+)["']/i)||[])[1]||"";items.push({title:e.querySelector("title")?.textContent||"",link:l?l.getAttribute("href"):(idEl?idEl.textContent.replace("http://","https://"):"#"),desc:summaryEl?.textContent||contentEl?.textContent||"",fullContent:contentEl?.textContent||summaryEl?.textContent||"",pubDate:e.querySelector("published, updated")?.textContent||"",author:allAuthors.length?allAuthors.join(", "):"",image:mc?mc.getAttribute("url"):imgInEntry||""})})}return items.map(it=>({id:hashId(it.title+it.link),title:stripHtml(it.title),description:truncate(stripHtml(it.desc||it.fullContent),280),fullContent:it.fullContent||it.desc||"",source:name,link:it.link,authors:it.author?[stripHtml(it.author)]:[],date:it.pubDate||new Date().toISOString(),category:cat,image:it.image||""}))}
+
+// ============================================================================
+// READER
+// ============================================================================
+// Extract arXiv paper ID from various URL formats
+function getArxivId(url) {
+  if (!url) return null;
+  // Match patterns: arxiv.org/abs/XXXX.XXXXX, arxiv.org/pdf/XXXX.XXXXX, arxiv.org/html/XXXX.XXXXX
+  let m = url.match(/arxiv\.org\/(?:abs|pdf|html)\/(\d{4}\.\d{4,5}(?:v\d+)?)/);
+  if (m) return m[1];
+  // Match old-style: arxiv.org/abs/cs/0601001
+  m = url.match(/arxiv\.org\/(?:abs|pdf|html)\/([\w.-]+\/\d{7}(?:v\d+)?)/);
+  if (m) return m[1];
+  return null;
+}
+
+// Fetch full arXiv paper as HTML from arxiv.org/html/ID
+async function fetchArxivHtml(arxivId) {
+  const htmlUrl = `https://arxiv.org/html/${arxivId}`;
+  const html = await fetchViaProxy(htmlUrl);
+  if (!html || html.length < 500) return null;
+
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(html, "text/html");
+
+  // Remove navigation, header, footer, scripts
+  doc.querySelectorAll("script, style, nav, .ltx_page_header, .ltx_page_footer, .ltx_page_navbar, #header, .package-alerts, .ar5iv-footer, .ltx_dates, .ltx_role_affiliationtext").forEach(el => el.remove());
+
+  // Find the main article body
+  let content = doc.querySelector(".ltx_page_content") || doc.querySelector(".ltx_document") || doc.querySelector("article") || doc.querySelector("main");
+
+  if (!content || content.textContent.trim().length < 300) return null;
+
+  // Fix relative image URLs to point to arxiv
+  content.querySelectorAll("img").forEach(img => {
+    const src = img.getAttribute("src") || "";
+    if (src && !src.startsWith("http") && !src.startsWith("data:")) {
+      img.setAttribute("src", `https://arxiv.org/html/${arxivId}/${src}`);
+    }
+  });
+
+  // Fix relative links
+  content.querySelectorAll("a").forEach(a => {
+    const href = a.getAttribute("href") || "";
+    if (href.startsWith("#")) return; // internal anchor, keep as-is
+    if (href && !href.startsWith("http") && !href.startsWith("mailto:")) {
+      a.setAttribute("href", `https://arxiv.org/html/${arxivId}/${href}`);
+    }
+  });
+
+  return content.innerHTML;
+}
+
+async function openReader(articleId) {
+  const pool=[...articles,...Object.values(archived)];const article=pool.find(a=>a.id===articleId);if(!article)return;
+  currentReaderArticle=article;chatMessages=[];chatVisible=false;currentArticleText="";
+  const overlay=document.getElementById("readerOverlay");overlay.style.display="flex";document.body.style.overflow="hidden";
+  renderReaderLayout();
+
+  // STRATEGY 1: Check if this is an arXiv paper — fetch full HTML from arxiv.org/html/
+  const arxivId = getArxivId(article.link);
+  if (arxivId) {
+    document.getElementById("readerBody").innerHTML = `<div class="reader-loading"><div class="reader-loading-spinner"></div><div style="font-size:14px;color:var(--text-dim);font-family:var(--font-mono)">Loading full arXiv paper...</div><div style="font-size:12px;color:var(--text-faint);font-family:var(--font-mono);margin-top:8px">Fetching HTML from arxiv.org/html/${esc(arxivId)}</div></div>`;
+    try {
+      const arxivHtml = await fetchArxivHtml(arxivId);
+      if (arxivHtml && arxivHtml.length > 500) {
+        currentArticleText = stripHtml(arxivHtml);
+        renderReaderContent(arxivHtml);
+        return;
+      }
+    } catch (e) { console.warn("arXiv HTML fetch failed:", e); }
+    // arXiv HTML failed — try the abstract page
+    try {
+      const absHtml = await fetchViaProxy(article.link);
+      if (absHtml) {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(absHtml, "text/html");
+        const absBlock = doc.querySelector(".abstract") || doc.querySelector("#abs-inner");
+        if (absBlock) {
+          const fullAbstract = absBlock.innerHTML;
+          currentArticleText = stripHtml(fullAbstract);
+          const pdfLink = `https://arxiv.org/pdf/${arxivId}`;
+          const htmlLink = `https://arxiv.org/html/${arxivId}`;
+          renderReaderContent(
+            `<div style="padding:16px 20px;background:rgba(127,219,202,0.06);border:1px solid rgba(127,219,202,0.15);border-radius:10px;margin-bottom:24px;font-family:var(--font-body);font-size:13px;color:var(--text-dim);">📄 <strong style="color:var(--text-muted)">Full HTML version was not available for this paper.</strong> Showing the abstract below. Use the links to read the full paper:<br><br><a href="${htmlLink}" target="_blank" style="color:var(--accent-teal);text-decoration:underline;margin-right:16px">Try HTML Version ↗</a> <a href="${pdfLink}" target="_blank" style="color:var(--accent-teal);text-decoration:underline">Download PDF ↗</a></div>` +
+            `<h2 style="font-family:var(--font-body);color:var(--text-primary);margin-bottom:16px">Abstract</h2>` +
+            fullAbstract
+          );
+          return;
+        }
+      }
+    } catch {}
+  }
+
+  // STRATEGY 2: Non-arXiv — check for RSS full content
+  if(article.fullContent&&article.fullContent.length>500){currentArticleText=stripHtml(article.fullContent);renderReaderContent(article.fullContent);return}
+
+  // STRATEGY 3: Fetch the article page and extract content
+  try{const html=await fetchViaProxy(article.link);if(html){const ext=extractArticleContent(html);if(ext&&ext.length>200){currentArticleText=stripHtml(ext);renderReaderContent(ext);return}}}catch{}
+
+  // STRATEGY 4: Fallback — show RSS description
+  const fb=article.fullContent||article.description||"";currentArticleText=stripHtml(fb);
+  if(fb.length>100){renderReaderContent(fb+`<p style="margin-top:2em;padding-top:1em;border-top:1px solid var(--border-dim)"><em style="color:var(--text-dim)">Preview only. <a href="${article.link}" target="_blank">Read full article on ${esc(article.source)} →</a></em></p>`)}
+  else{document.getElementById("readerBody").innerHTML=`<div style="text-align:center;padding:40px 20px;color:var(--text-dim)"><div style="font-size:36px;margin-bottom:12px;opacity:0.5">📄</div><div style="font-size:14px;margin-bottom:16px">Couldn't load full content.</div><a href="${article.link}" target="_blank" style="display:inline-block;padding:10px 24px;border-radius:8px;background:rgba(127,219,202,0.08);border:1px solid rgba(127,219,202,0.2);color:var(--accent-teal);font-weight:600;font-size:13px">↗ Open on ${esc(article.source)}</a></div>`}
+}
+
+function renderReaderLayout() {
+  const overlay=document.getElementById("readerOverlay");const a=currentReaderArticle;if(!a)return;
+  const cfg=CATEGORIES[a.category]||CATEGORIES.All;const isArc=!!archived[a.id];
+
+  overlay.innerHTML=`
+    <div class="reader-main" id="readerMain">
+      <div class="reader-topbar">
+        <button class="reader-back" onclick="closeReader()">← Back</button><button class="reader-home" onclick="goHome()">⌂ Home</button>
+        <div class="reader-topbar-actions">
+          <button class="reader-topbar-btn chat-toggle" onclick="toggleChat()">💬 Ask AI</button>
+          <button id="readerArchiveBtn" class="reader-topbar-btn ${isArc?"archived":""}" onclick="toggleReaderArchive()">${isArc?"★ Archived":"☆ Archive"}</button>
+          <button class="reader-topbar-btn" onclick="shareArticle('${a.id}')">↗ Share</button>
+          <a href="${a.link}" target="_blank" rel="noopener noreferrer" class="reader-topbar-btn">↗ Original</a>
+        </div>
+      </div>
+      <div class="reader-container">
+        <div class="reader-category" style="color:${cfg.color}">${cfg.icon} ${a.category}</div>
+        <h1 class="reader-title">${esc(a.title)}</h1>
+        <div class="reader-meta">
+          <span style="color:var(--text-muted)">${esc(a.source)}</span>
+          ${a.authors?.length?`<span style="color:var(--text-ghost)">·</span><span>${esc(a.authors.join(", "))}</span>`:""}
+          <span style="color:var(--text-ghost)">·</span><span>${formatDate(a.date)}</span>
+        </div>
+        <div id="readerBody"><div class="reader-loading"><div class="reader-loading-spinner"></div><div style="font-size:14px;color:var(--text-dim);font-family:var(--font-mono)">Loading article...</div></div></div>
+      </div>
+    </div>`;
+}
+
+// Toggle archive from reader without rebuilding — just update the button
+function toggleReaderArchive() {
+  if (!currentReaderArticle) return;
+  toggleArchive(currentReaderArticle.id);
+  const btn = document.getElementById("readerArchiveBtn");
+  if (btn) {
+    const isArc = !!archived[currentReaderArticle.id];
+    btn.className = "reader-topbar-btn " + (isArc ? "archived" : "");
+    btn.innerHTML = isArc ? "★ Archived" : "☆ Archive";
+  }
+}
+
+function renderReaderContent(html){const b=document.getElementById("readerBody");if(!b)return;b.innerHTML=`<div class="reader-content">${html.replace(/<script[\s\S]*?<\/script>/gi,"")}</div>`}
+
+// Go home — close reader, detail panel, archive view, return to main feed
+function goHome() {
+  // Close reader if open
+  const reader = document.getElementById("readerOverlay");
+  if (reader && reader.style.display !== "none") {
+    closeReader();
+  }
+  // Close detail panel
+  selectedArticleId = null;
+  document.getElementById("detailPanel").style.display = "none";
+  document.body.style.overflow = "";
+  // Reset to main feed
+  showArchiveView = false;
+  showVideoView = false;
+  activeCategory = "All";
+  activeConcept = null;
+  document.getElementById("searchInput").value = "";
+  document.getElementById("toolbar").style.display = articles.length ? "flex" : "none";
+  renderPills();
+  renderTrends();
+  renderArticles();
+  updateArchiveBadge();
+  // Scroll to top
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+// Two-finger swipe back gesture
+(function() {
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchCount = 0;
+
+  document.addEventListener("touchstart", function(e) {
+    touchCount = e.touches.length;
+    if (touchCount === 2) {
+      touchStartX = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      touchStartY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    }
+  }, { passive: true });
+
+  document.addEventListener("touchend", function(e) {
+    if (touchCount !== 2) return;
+    // Wait briefly for all fingers to lift
+    const remaining = e.touches.length;
+    if (remaining > 0) return;
+
+    const endX = e.changedTouches[0].clientX;
+    const endY = e.changedTouches[0].clientY;
+    const dx = endX - touchStartX;
+    const dy = Math.abs(endY - touchStartY);
+
+    // Right swipe with 2 fingers: dx > 80px, more horizontal than vertical
+    if (dx > 80 && dy < dx * 0.6) {
+      // If reader is open, close it
+      const reader = document.getElementById("readerOverlay");
+      if (reader && reader.style.display !== "none") {
+        closeReader();
+        return;
+      }
+      // If detail panel is open, close it
+      if (selectedArticleId) {
+        selectedArticleId = null;
+        document.getElementById("detailPanel").style.display = "none";
+        document.body.style.overflow = "";
+        renderArticles();
+        renderDetail();
+        return;
+      }
+      // Otherwise go home
+      goHome();
+    }
+    touchCount = 0;
+  }, { passive: true });
+})();
+
+function closeReader(){document.getElementById("readerOverlay").style.display="none";document.body.style.overflow="";currentReaderArticle=null;chatMessages=[];chatVisible=false;removeChatSidebar()}
+
+function extractArticleContent(html){
+  const p=new DOMParser(),d=p.parseFromString(html,"text/html");
+  d.querySelectorAll(`
+    script, style, noscript, iframe, svg, canvas, video, audio,
+    nav, header, footer, aside, form, button, input, select, textarea,
+    [role='navigation'], [role='banner'], [role='complementary'], [role='contentinfo'],
+    .sidebar, .ad, .ads, .advertisement, .comments, .comment-section, .related,
+    .newsletter, .subscribe, .signup, .popup, .modal, .overlay, .cookie,
+    .breadcrumb, .breadcrumbs, .pagination, .pager, .page-nav,
+    .social-share, .share-buttons, .sharing, .social-links, .social,
+    .author-bio, .author-box, .about-author,
+    .recommended, .also-read, .read-more, .more-stories, .related-posts,
+    .footer-widgets, .site-footer, .site-header, .site-nav, .top-bar,
+    .menu, .navigation, .nav-links, .search-form,
+    .wp-block-spacer, .wp-block-separator,
+    [class*='promo'], [class*='banner'], [class*='widget'],
+    [class*='popup'], [class*='modal'], [class*='overlay'],
+    [class*='cookie'], [class*='consent'], [class*='gdpr'],
+    [class*='newsletter'], [class*='subscribe'], [class*='signup'],
+    [id*='sidebar'], [id*='footer'], [id*='header'], [id*='nav'],
+    [id*='comment'], [id*='cookie'], [id*='popup'], [id*='modal']
+  `.replace(/\n/g,'')).forEach(e=>e.remove());
+  let c=d.querySelector("article");
+  if(!c||c.textContent.trim().length<200){
+    for(const s of[
+      "[itemprop='articleBody']", ".article-body", ".article-content",
+      ".post-content", ".entry-content", ".post-body", ".content-body",
+      ".story-body", ".body-content", ".field-body",
+      ".markdown-body", ".prose", ".rich-text",
+      "main [class*='content']", "main [class*='body']", "main article",
+      "main"
+    ]){
+      const e=d.querySelector(s);
+      if(e&&e.textContent.trim().length>200){c=e;break}
+    }
+  }
+  if(!c||c.textContent.trim().length<200){
+    let best=null,bc=0;
+    d.querySelectorAll("div,section").forEach(e=>{
+      const pc=e.querySelectorAll("p").length;
+      if(pc>bc&&e.textContent.trim().length>300){best=e;bc=pc}
+    });
+    if(best)c=best;
+  }
+  if(!c)return null;
+  c.querySelectorAll("script,style,nav,aside,footer,header,.ad,.social-share,.related,.comments,.newsletter,.subscribe,form,button,input,[role='navigation'],[role='complementary']").forEach(e=>e.remove());
+  c.querySelectorAll("img").forEach(img=>{
+    const s=img.getAttribute("src")||"";
+    const w=parseInt(img.getAttribute("width")||"999");
+    const h=parseInt(img.getAttribute("height")||"999");
+    if(!s.startsWith("http")&&!s.startsWith("data:")) img.remove();
+    else if(w<=1||h<=1) img.remove();
+    else if(s.includes("pixel")||s.includes("beacon")||s.includes("tracker")) img.remove();
+  });
+  c.querySelectorAll("div,span,p").forEach(e=>{
+    if(!e.textContent.trim()&&!e.querySelector("img")) e.remove();
+  });
+  return c.innerHTML;
+}
+
+// ============================================================================
+// FETCH NEWS
+// ============================================================================
+async function fetchNews(){
+  const btn=document.getElementById("btnFetch"),icon=document.getElementById("fetchIcon"),label=document.getElementById("fetchLabel"),bar=document.getElementById("loadingBar"),err=document.getElementById("errorBanner");
+  btn.disabled=true;icon.style.animation="spin 1s linear infinite";label.textContent="Fetching...";bar.style.display="block";err.style.display="none";selectedArticleId=null;renderDetail();
+  document.getElementById("loadingLabel").textContent="Fetching all feeds in parallel...";
+  document.getElementById("loadingPct").textContent="0%";
+  document.getElementById("loadingFill").style.width="0%";
+
+  const all=[],errors=[],seen=new Set();
+  let completed=0;
+
+  // Fetch all feeds in parallel
+  const promises=FEEDS.map(async(f)=>{
+    try{
+      const xml=await fetchXML(f.url);
+      if(xml){
+        const items=parseXML(xml,f.name,f.category);
+        if(items.length)return{ok:true,items,name:f.name};
+        else return{ok:false,name:f.name};
+      }else return{ok:false,name:f.name};
+    }catch{return{ok:false,name:f.name};}
+  });
+
+  // Use Promise.allSettled to wait for all, updating progress as each completes
+  const wrappedPromises=promises.map(p=>p.then(result=>{
+    completed++;
+    const pct=Math.round((completed/FEEDS.length)*100);
+    document.getElementById("loadingPct").textContent=pct+"%";
+    document.getElementById("loadingFill").style.width=pct+"%";
+    document.getElementById("loadingLabel").textContent=`Loaded ${completed} of ${FEEDS.length} feeds...`;
+    return result;
+  }));
+
+  const results=await Promise.allSettled(wrappedPromises);
+  results.forEach(r=>{
+    if(r.status==="fulfilled"&&r.value.ok){
+      r.value.items.forEach(a=>{if(!seen.has(a.id)){seen.add(a.id);all.push(a)}});
+    }else{
+      const name=r.status==="fulfilled"?r.value.name:"Unknown";
+      errors.push(name);
+    }
+  });
+
+  all.sort((a,b)=>new Date(b.date)-new Date(a.date));articles=all;articlesCachedAt=new Date();saveArticlesCache();
+  btn.disabled=false;icon.style.animation="none";label.textContent="Fetch News";bar.style.display="none";
+  if(articles.length){document.getElementById("liveDot").classList.add("active");document.getElementById("liveLabel").classList.add("active");document.getElementById("liveLabel").textContent="Live Feed";showToast("✓ Loaded "+articles.length+" articles")}
+  if(errors.length&&articles.length){err.innerHTML="⚠ Some feeds didn't respond: "+errors.join(", ");err.style.display="block"}
+  else if(!articles.length){err.innerHTML="⚠ Could not reach any feeds. Check your connection.";err.style.display="block"}
+  document.getElementById("toolbar").style.display="flex";cachedTopics=[];activeConcept=null;updateConceptTopics();renderPills();renderTrends();renderArticles();
+}
+
+// ============================================================================
+// RENDER
+// ============================================================================
+function renderPills(){const pool=showArchiveView?Object.values(archived):articles;const q=document.getElementById("searchInput")?.value?.toLowerCase()||"";const topicIds=activeConcept?new Set((cachedTopics.find(t=>t.label===activeConcept)||{}).articleIds||[]):null;const visiblePool=pool.filter(a=>{const ms=!q||a.title.toLowerCase().includes(q)||a.description.toLowerCase().includes(q)||a.source.toLowerCase().includes(q);const mt=!topicIds||topicIds.has(a.id);return ms&&mt});const c=document.getElementById("pills");c.innerHTML="";Object.entries(CATEGORIES).forEach(([cat,cfg])=>{const count=cat==="All"?visiblePool.length:visiblePool.filter(a=>a.category===cat).length;const active=activeCategory===cat;const b=document.createElement("button");b.className="pill";if(active){b.style.color=cfg.color;b.style.borderColor=cfg.color+"44";b.style.background=cfg.color+"14"}b.innerHTML=`<span style="font-size:11px">${cfg.icon}</span>${cat}<span class="pill-count">${count}</span>`;b.onclick=()=>{activeCategory=cat;renderPills();renderArticles()};c.appendChild(b)})}
+
+function renderArticles(){const pool=showArchiveView?Object.values(archived):articles;const q=document.getElementById("searchInput").value.toLowerCase();document.getElementById("searchClear").style.display=q?"block":"none";const topicIds=activeConcept?new Set((cachedTopics.find(t=>t.label===activeConcept)||{}).articleIds||[]):null;const filtered=pool.filter(a=>{const mc=activeCategory==="All"||a.category===activeCategory;const ms=!q||a.title.toLowerCase().includes(q)||a.description.toLowerCase().includes(q)||a.source.toLowerCase().includes(q);const mt=!topicIds||topicIds.has(a.id);return mc&&ms&&mt});const list=document.getElementById("articleList");list.className="article-list";document.getElementById("footerCount").textContent="NeuralPulse · "+articles.length+" articles"+(articlesCachedAt?" · updated "+formatCacheAge():" loaded");
+if(!articles.length&&!showArchiveView){list.innerHTML=`<div class="empty-state"><div class="empty-icon">⟳</div><div class="empty-title">Ready to fetch live AI news</div><div class="empty-desc">Click <span style="color:var(--accent-teal);font-weight:600">Fetch News</span> to pull the latest from arXiv, MIT Tech Review, VentureBeat, Hugging Face, and more.</div><button class="btn-cta" onclick="fetchNews()">⟳ Fetch Latest News</button></div>`;return}
+if(showArchiveView&&!Object.keys(archived).length){list.innerHTML=`<div class="empty-state"><div class="empty-icon" style="font-size:48px">⭐</div><div class="empty-title" style="font-size:16px">Your archive is empty</div><div class="empty-desc">Click the star on any article to save it</div></div>`;return}
+if(!filtered.length){list.innerHTML=`<div class="empty-state"><div class="empty-icon" style="font-size:48px">⌕</div><div class="empty-title" style="font-size:16px">No results found</div></div>`;return}
+const isGrid = viewMode === "grid" && !showArchiveView;
+list.className = isGrid ? "article-list grid-view" : "article-list";
+document.getElementById("viewToggle").style.display = showVideoView ? "none" : "flex";
+if (isGrid) {
+  document.getElementById("detailPanel").style.display = "none";
+}
+
+if (isGrid) {
+  list.innerHTML=filtered.map(a=>{
+    const cfg=CATEGORIES[a.category]||CATEGORIES.All;
+    const sel=selectedArticleId===a.id;
+    const arc=!!archived[a.id];
+    const img=getArticleImage(a)||ogImageCache[a.id]||null;
+    const gradBg=generateGradientCSS(a);
+    return`<div class="tile-card${sel?" selected":""}" data-tile-id="${a.id}" onclick="openReader('${a.id}')">
+      <div class="tile-img-wrap" style="background:${gradBg}">
+        ${img?`<img class="tile-img" src="${img}" alt="" loading="lazy" onerror="this.style.display='none'">`:`<div class="tile-gradient-placeholder"><span>${cfg.icon}</span></div>`}
+        <span class="tile-category-badge">${a.category}</span>
+        <button class="tile-star" onclick="event.stopPropagation();toggleArchive('${a.id}')">${arc?"★":"☆"}</button>
+      </div>
+      <div class="tile-body">
+        <h3 class="tile-title">${esc(a.title)}</h3>
+        <div class="tile-desc">${esc(a.description)}</div>
+        <div class="tile-footer">
+          <span class="tile-source">${esc(a.source)}</span>
+          <span>${formatDate(a.date)}</span>
+        </div>
+      </div>
+    </div>`}).join("");
+  startOgImageFetch(filtered);
+} else {
+  list.innerHTML=filtered.map(a=>{const cfg=CATEGORIES[a.category]||CATEGORIES.All;const sel=selectedArticleId===a.id;const arc=!!archived[a.id];const note=arc&&archived[a.id].note?`<div class="card-note">📝 ${esc(archived[a.id].note)}</div>`:"";return`<div class="article-card${sel?" selected":""}" style="${sel?"border-left-color:"+cfg.color:""}" onclick="openReader('${a.id}')" onmouseenter="if(!this.classList.contains('selected'))this.style.background='var(--bg-secondary)'" onmouseleave="if(!this.classList.contains('selected'))this.style.background=''"><div class="card-top"><div class="card-meta"><span class="card-category" style="color:${cfg.color}">${cfg.icon} ${a.category}</span><span class="card-dot">•</span><span class="card-date">${formatDate(a.date)}</span></div><button class="card-star${arc?" active":""}" onclick="event.stopPropagation();toggleArchive('${a.id}')">${arc?"★":"☆"}</button></div><h3 class="card-title">${esc(a.title)}</h3><div class="card-source">${esc(a.source)}${a.authors?.length?`<span style="color:var(--text-ghost)"> · ${esc(a.authors.join(", "))}</span>`:""}</div>${note}</div>`}).join("");
+}
+}
+
+function selectArticle(id){selectedArticleId=selectedArticleId===id?null:id;editingNoteId=null;renderArticles();renderDetail();
+  const isMobile = window.innerWidth <= 900;
+  if (isMobile && selectedArticleId) { document.body.style.overflow = "hidden"; }
+  else if (isMobile) { document.body.style.overflow = ""; }
+}
+
+function renderDetail(){const panel=document.getElementById("detailPanel");if(!selectedArticleId){panel.style.display="none";if(window.innerWidth<=900)document.body.style.overflow="";return}const pool=[...articles,...Object.values(archived)];const a=pool.find(x=>x.id===selectedArticleId);if(!a){panel.style.display="none";if(window.innerWidth<=900)document.body.style.overflow="";return}const cfg=CATEGORIES[a.category]||CATEGORIES.All;const arc=!!archived[a.id];
+let ns="";if(arc){const note=archived[a.id].note||"";if(editingNoteId===a.id){ns=`<div class="note-box"><div class="note-label">📝 Personal Note</div><textarea id="noteTextarea" class="note-textarea" rows="3">${esc(note)}</textarea><div class="note-actions"><button class="btn-note-save" onclick="saveNote('${a.id}')">Save</button><button class="btn-note-cancel" onclick="cancelNote()">Cancel</button></div></div>`}else{ns=`<div class="note-box" onclick="startEditNote('${a.id}')" style="cursor:pointer"><div class="note-label">📝 Personal Note</div><div class="note-text${note?"":" empty"}">${note?esc(note):"Click to add a note..."}</div></div>`}}
+panel.style.display="block";panel.style.animation="none";panel.offsetHeight;panel.style.animation="slideIn 0.25s ease";
+panel.innerHTML=`<div class="detail-accent" style="background:linear-gradient(90deg,${cfg.color},transparent)"></div><div class="detail-body"><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span class="detail-category" style="color:${cfg.color}">${cfg.icon} ${a.category}</span><span style="color:var(--text-ghost)">·</span><span class="card-date">${formatDate(a.date)}</span></div><h2 class="detail-title">${esc(a.title)}</h2><div class="detail-source-box"><div class="detail-source-name">${esc(a.source)}</div>${a.authors?.length?`<div class="detail-authors">${esc(a.authors.join(", "))}</div>`:""}</div><p class="detail-desc">${esc(a.description)}</p><button class="btn-read" onclick="openReader('${a.id}')">📖 Read Full Article</button><a href="${a.link}" target="_blank" class="btn-read-external">↗ Open on ${esc(a.source)}</a><div class="detail-actions"><button class="btn-detail-archive${arc?" active":""}" onclick="toggleArchive('${a.id}')">${arc?"★ Archived":"☆ Archive"}</button><button class="btn-copy" onclick="shareArticle('${a.id}')">↗ Share</button><button class="btn-copy" onclick="copyLink('${a.link}')">⎘ Copy</button></div>${ns}<button class="btn-close" onclick="selectArticle('${a.id}')">Close ✕</button></div>`}
+
+// ============================================================================
+// ARCHIVE
+// ============================================================================
+function toggleArchive(id){const pool=[...articles,...Object.values(archived)];const a=pool.find(x=>x.id===id);if(!a)return;if(archived[id]){delete archived[id];showToast("Removed from archive")}else{archived[id]={...a,archivedAt:new Date().toISOString(),note:""};showToast("⭐ Archived!")}saveArchive();updateArchiveBadge();renderPills();renderArticles();renderDetail()}
+function updateArchiveBadge(){const c=Object.keys(archived).length;document.getElementById("archiveBadge").style.display=c?"inline":"none";document.getElementById("archiveBadge").textContent=c;document.getElementById("btnExport").style.display=(showArchiveView&&c)?"inline-flex":"none"}
+function toggleArchiveView(){showArchiveView=!showArchiveView;showVideoView=false;selectedArticleId=null;editingNoteId=null;activeConcept=null;document.getElementById("btnArchiveToggle").classList.toggle("active",showArchiveView);document.getElementById("btnVideoToggle").classList.remove("active");document.getElementById("toolbar").style.display=(articles.length||showArchiveView)?"flex":"none";updateArchiveBadge();renderPills();renderTrends();renderArticles();renderDetail()}
+function startEditNote(id){editingNoteId=id;renderDetail();const t=document.getElementById("noteTextarea");if(t)t.focus()}
+function saveNote(id){const t=document.getElementById("noteTextarea");if(t&&archived[id]){archived[id].note=t.value;editingNoteId=null;showToast("Note saved");saveArchive();renderArticles();renderDetail()}}
+function cancelNote(){editingNoteId=null;renderDetail()}
+function exportArchive(){const d=JSON.stringify({exported:new Date().toISOString(),articles:Object.values(archived)},null,2);const b=new Blob([d],{type:"application/json"});const u=URL.createObjectURL(b);const a=document.createElement("a");a.href=u;a.download="ai_archive_"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(u);showToast("Archive exported!")}
+
+// Share article via native share sheet or clipboard fallback
+function shareArticle(id) {
+  const pool=[...articles,...Object.values(archived)];
+  const a = pool.find(x => x.id === id);
+  if (!a) return;
+  const shareData = { title: a.title, text: `${a.title} — ${a.source}`, url: a.link };
+  if (navigator.share) {
+    navigator.share(shareData).catch(() => {});
+  } else {
+    // Fallback: copy a formatted share text to clipboard
+    const shareText = `${a.title}\n${a.source}\n${a.link}`;
+    if (navigator.clipboard) { navigator.clipboard.writeText(shareText); }
+    showToast("Link copied to clipboard!");
+  }
+}
+function clearSearch(){document.getElementById("searchInput").value="";renderArticles()}
+function copyLink(l){if(navigator.clipboard)navigator.clipboard.writeText(l);showToast("Link copied!")}
+
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("readerOverlay").style.display!=="none")closeReader()});
+
+// INIT — show cached articles immediately on load
+try {
+  activeCategory = "All";
+  activeConcept = null;
+  showArchiveView = false;
+  showVideoView = false;
+  selectedArticleId = null;
+
+  if (articles.length > 0) {
+    document.getElementById("liveDot").classList.add("active");
+    document.getElementById("liveLabel").classList.add("active");
+    document.getElementById("liveLabel").textContent = "Cached" + (articlesCachedAt ? " · " + formatCacheAge() : "");
+    document.getElementById("toolbar").style.display = "flex";
+    try { updateConceptTopics(); } catch(e) { console.warn("Topic extraction failed:", e); }
+    renderPills();
+    try { renderTrends(); } catch(e) { console.warn("Trends render failed:", e); }
+  }
+
+  renderArticles();
+  updateArchiveBadge();
+  updateThemeButton();
+  initViewToggle();
+} catch(initErr) {
+  console.error("Init error:", initErr);
+  try {
+    const list = document.getElementById("articleList");
+    if (articles.length > 0 && list) {
+      list.className = "article-list";
+      list.innerHTML = articles.slice(0, 50).map(function(a) {
+        return '<div class="article-card" onclick="openReader(\'' + a.id + '\')">' +
+          '<h3 class="card-title">' + (a.title||"") + '</h3>' +
+          '<div class="card-source">' + (a.source||"") + '</div></div>';
+      }).join("");
+    }
+  } catch(e2) { console.error("Fallback render failed:", e2); }
+}
+
+// Auto-fetch articles on startup if none are cached
+if (articles.length === 0) {
+  fetchNews();
+}
+</script>
+</body>
+</html>
